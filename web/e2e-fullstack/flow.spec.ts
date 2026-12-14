@@ -124,6 +124,29 @@ test("customer books, owner processes it, and public content follows admin chang
     await expect(customer.locator("#fleet")).toContainText("17");
   });
 
+  await test.step("a vehicle attachment application reaches the owner", async () => {
+    await customer.goto("/attach-your-vehicle");
+    const form = customer.getByRole("form", { name: "Attach your vehicle" });
+    await form.getByLabel("Name").fill("Driver Applicant");
+    await form.getByLabel("E-mail Address").fill("driver@example.test");
+    await form.getByLabel("Phone").fill("9876501234");
+    await form.getByLabel("Years of Experience").fill("7");
+    await form.getByLabel("License Number").fill("TN09 20150012345");
+    await form.getByLabel("Type of Vehicle").selectOption("innova-crysta");
+    await form.getByLabel("Year of Manufacturing").selectOption({ index: 3 });
+    await form.getByRole("checkbox").check();
+    // Same 2 s anti-bot check as the booking form.
+    await customer.waitForTimeout(2_000);
+    await form.getByRole("button", { name: "Submit" }).click();
+    await expect(customer.getByText("Your details have been received.")).toBeVisible();
+
+    await admin.getByRole("link", { name: "Activity" }).first().click();
+    await admin.getByRole("tab", { name: "Vehicle applications" }).click();
+    const list = admin.getByRole("list", { name: "Vehicle applications" });
+    await expect(list).toContainText("Driver Applicant");
+    await expect(list).toContainText("TN09 20150012345");
+  });
+
   await test.step("business settings reach the public site", async () => {
     await admin.getByRole("link", { name: "Business settings" }).first().click();
     const phone = admin.getByLabel(/Business mobile|Phone/i).first();

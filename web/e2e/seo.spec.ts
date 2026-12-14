@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-const INDEXABLE = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq"];
+const INDEXABLE = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/attach-your-vehicle"];
 const PRIVATE = ["/track", "/booking-success", "/admin/login"];
 
 for (const path of INDEXABLE) {

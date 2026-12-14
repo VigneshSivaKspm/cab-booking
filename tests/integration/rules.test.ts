@@ -19,6 +19,7 @@ beforeAll(async () => {
     await setDoc(doc(db, "notifications/n1"), { title: "t", read: false, status: "sent" });
     await setDoc(doc(db, "audit_logs/a1"), { action: "x" });
     await setDoc(doc(db, "contact_enquiries/e1"), { message: "m" });
+    await setDoc(doc(db, "partner_applications/p1"), { licenseNumber: "x" });
     await setDoc(doc(db, "administrators/owner1"), { role: "owner", disabled: false });
     await setDoc(doc(db, "administrators/admin1"), { role: "admin", disabled: false });
     await setDoc(doc(db, "administrators/viewer1"), { role: "viewer" }); // no "disabled" field at all
@@ -95,6 +96,15 @@ describe("Firestore security rules", () => {
     await assertFails(getDoc(doc(as("admin1", "admin"), "administrators/owner1")));
     await assertSucceeds(getDoc(doc(as("owner1", "owner"), "administrators/admin1")));
     await assertFails(updateDoc(doc(as("admin1", "admin"), "administrators/admin1"), { role: "owner" }));
+  });
+
+  it("vehicle applications are readable by owner and admin only, and never writable", async () => {
+    await assertSucceeds(getDoc(doc(as("owner1", "owner"), "partner_applications/p1")));
+    await assertSucceeds(getDoc(doc(as("admin1", "admin"), "partner_applications/p1")));
+    await assertFails(getDoc(doc(as("viewer1", "viewer"), "partner_applications/p1")));
+    await assertFails(getDoc(doc(anon(), "partner_applications/p1")));
+    await assertFails(setDoc(doc(anon(), "partner_applications/new"), { licenseNumber: "y" }));
+    await assertFails(setDoc(doc(as("owner1", "owner"), "partner_applications/p1"), { licenseNumber: "y" }));
   });
 
   it("enquiries are staff-read only; internal collections are inaccessible to everyone", async () => {

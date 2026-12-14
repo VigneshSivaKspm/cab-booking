@@ -1,6 +1,7 @@
 export { createBooking } from "./bookings/create";
 export { getBookingByToken, requestTrackingOtp, verifyTrackingOtp } from "./bookings/tracking";
 export { submitEnquiry } from "./bookings/enquiry";
+export { submitPartnerApplication } from "./bookings/partner";
 export {
   adminCreateBooking,
   adminUpdateBooking,

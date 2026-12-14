@@ -7,7 +7,7 @@ import { BookNowLink } from "./BookNowLink";
 export function StickyBookBar() {
   const { pathname } = useLocation();
   const [formVisible, setFormVisible] = useState(false);
-  const hidden = ["/book", "/booking-success", "/track"].includes(pathname);
+  const hidden = ["/book", "/booking-success", "/track", "/attach-your-vehicle"].includes(pathname);
 
   useEffect(() => {
     setFormVisible(false);

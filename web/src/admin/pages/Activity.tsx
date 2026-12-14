@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Bell, CheckCheck, FileClock, Mail, MessageSquareText, RefreshCw } from "lucide-react";
+import { Bell, CarFront, CheckCheck, FileClock, Mail, MessageSquareText, RefreshCw } from "lucide-react";
 import { fmtDateTimeIst, cx } from "@/lib/format";
 import { fs } from "../data";
 import { useAdminAuth } from "../auth";
 
-type Tab = "notifications" | "enquiries" | "audit";
+type Tab = "notifications" | "enquiries" | "applications" | "audit";
 
 interface NotificationRow {
   id: string;
@@ -27,6 +27,18 @@ interface EnquiryRow {
   name: string;
   mobile: string;
   message: string;
+  createdAt: Date;
+}
+
+interface ApplicationRow {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  experienceYears: number;
+  licenseNumber: string;
+  vehicleName: string | null;
+  manufactureYear: number | null;
   createdAt: Date;
 }
 
@@ -54,6 +66,7 @@ export default function Activity() {
   const [tab, setTab] = useState<Tab>("notifications");
   const [notes, setNotes] = useState<NotificationRow[]>([]);
   const [enq, setEnq] = useState<EnquiryRow[]>([]);
+  const [apps, setApps] = useState<ApplicationRow[]>([]);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +82,9 @@ export default function Activity() {
       } else if (tab === "enquiries") {
         const s = await getDocs(query(collection(db, "contact_enquiries"), orderBy("createdAt", "desc"), limit(100)));
         setEnq(s.docs.map((d) => ({ id: d.id, name: d.data().name, mobile: d.data().mobile, message: d.data().message, createdAt: toDate(d.data().createdAt) })));
+      } else if (tab === "applications") {
+        const s = await getDocs(query(collection(db, "partner_applications"), orderBy("createdAt", "desc"), limit(100)));
+        setApps(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ApplicationRow, "id" | "createdAt">), createdAt: toDate(d.data().createdAt) })));
       } else {
         const s = await getDocs(query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(100)));
         setAudit(s.docs.map((d) => ({ id: d.id, action: d.data().action, actorEmail: d.data().actorEmail, actorRole: d.data().actorRole, reference: d.data().reference ?? null, createdAt: toDate(d.data().createdAt) })));
@@ -93,6 +109,7 @@ export default function Activity() {
   const tabs: { id: Tab; label: string; icon: typeof Bell; show: boolean }[] = [
     { id: "notifications", label: "Notifications", icon: Bell, show: true },
     { id: "enquiries", label: "Enquiries", icon: MessageSquareText, show: true },
+    { id: "applications", label: "Vehicle applications", icon: CarFront, show: can("manageFleet") },
     { id: "audit", label: "Audit log", icon: FileClock, show: can("readAudit") },
   ];
 
@@ -167,6 +184,30 @@ export default function Activity() {
             </li>
           ))}
           {!loading && enq.length === 0 && <li className="p-10 text-center text-sm text-muted">No enquiries yet.</li>}
+        </ul>
+      )}
+
+      {tab === "applications" && (
+        <ul className="card divide-y divide-line" aria-label="Vehicle applications">
+          {apps.map((a) => (
+            <li key={a.id} className="p-4">
+              <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+                <strong className="text-navy">{a.name}</strong>
+                <a href={`tel:${a.mobile}`} className="font-semibold text-blue hover:underline">
+                  {a.mobile}
+                </a>
+                <a href={`mailto:${a.email}`} className="break-all font-semibold text-blue hover:underline">
+                  {a.email}
+                </a>
+                <span className="text-xs text-muted">{fmtDateTimeIst(a.createdAt)}</span>
+              </p>
+              <p className="mt-1.5 text-sm text-ink">
+                License <span className="font-mono">{a.licenseNumber}</span> · {a.experienceYears} years of experience · {a.vehicleName ?? "Vehicle type not given"}
+                {a.manufactureYear ? ` (${a.manufactureYear})` : ""}
+              </p>
+            </li>
+          ))}
+          {!loading && apps.length === 0 && <li className="p-10 text-center text-sm text-muted">No applications yet.</li>}
         </ul>
       )}
 

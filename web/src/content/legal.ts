@@ -37,6 +37,9 @@ When you submit a booking request we collect only what is needed to handle it:
 
 We do not ask for payment card details, passwords or identity documents to submit a booking request.
 
+## If you apply to attach your vehicle
+We collect your name, e-mail address, mobile number, years of driving experience, driving license number and, if you give them, the vehicle type and year of manufacture. We use these only to review your application and contact you about it.
+
 ## How we use it
 - To review your request, check availability and prepare a quotation
 - To contact you about your request, including by phone, SMS, WhatsApp or email where those channels are configured

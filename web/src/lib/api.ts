@@ -100,6 +100,19 @@ export const api = {
   submitEnquiry: (p: { name: string; mobile: string; message: string; fillMs?: number; website?: string }) =>
     call<typeof p, { ok: true }>("submitEnquiry", p),
 
+  submitPartnerApplication: (p: {
+    name: string;
+    email: string;
+    mobile: string;
+    experienceYears: string;
+    licenseNumber: string;
+    vehicleId?: string;
+    manufactureYear?: string;
+    consent: true;
+    fillMs?: number;
+    website?: string;
+  }) => call<typeof p, { ok: true }>("submitPartnerApplication", p),
+
   // --- admin ---
   adminDashboardStats: () => call<Record<string, never>, DashboardStats>("adminDashboardStats", {}),
   adminCreateBooking: (p: Record<string, unknown>) => call<typeof p, { id: string; reference: string }>("adminCreateBooking", p),

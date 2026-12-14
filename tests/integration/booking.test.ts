@@ -199,6 +199,36 @@ describe("booking tracking access", () => {
   });
 });
 
+describe("vehicle attachment applications", () => {
+  const application = (over: Record<string, unknown> = {}) => ({
+    name: "Kumar R",
+    email: "kumar@example.test",
+    mobile: nextMobile(),
+    experienceYears: "8",
+    licenseNumber: "tn09 20150012345",
+    vehicleId: "innova-crysta",
+    manufactureYear: "",
+    consent: true,
+    ...over,
+  });
+
+  it("stores a valid application and keeps the licence number out of the notification", async () => {
+    expect((await callFn("submitPartnerApplication", application())).ok).toBe(true);
+    const saved = (await adminDb.collection("partner_applications").get()).docs.map((d) => d.data()).find((d) => d.name === "Kumar R")!;
+    expect(saved).toMatchObject({ licenseNumber: "TN09 20150012345", experienceYears: 8, vehicleName: "Innova Crysta", manufactureYear: null });
+    const notes = (await adminDb.collection("notifications").where("type", "==", "partner_application").get()).docs.map((d) => d.data());
+    expect(notes).toHaveLength(1);
+    expect(JSON.stringify(notes)).not.toContain("20150012345");
+  });
+
+  it("rejects invalid, unconsented, unexpected and bot submissions", async () => {
+    const bad = [{ email: "nope" }, { mobile: "123" }, { licenseNumber: "abc" }, { experienceYears: "99" }, { vehicleId: "tractor" }, { consent: false }, { status: "approved" }, { website: "x" }];
+    for (const over of bad) {
+      expect((await callFn("submitPartnerApplication", application(over))).ok, JSON.stringify(over)).toBe(false);
+    }
+  });
+});
+
 describe("contact enquiries", () => {
   it("stores a valid enquiry and rejects junk", async () => {
     expect((await callFn("submitEnquiry", { name: "Meena S", mobile: nextMobile(), message: "Need a bus for a wedding in March" })).ok).toBe(true);

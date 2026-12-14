@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isApprovedPickupCityId, UNAUTHORIZED_CITY_MESSAGE } from "./cities";
 import { isVehicleId, VEHICLE_IDS } from "./vehicles";
-import { isValidDateString, isValidTimeString, istToUtc } from "./time";
+import { isValidDateString, isValidTimeString, istToUtc, todayInIst } from "./time";
 
 /* ------------------------------------------------------------------ */
 /* Limits                                                              */
@@ -286,6 +286,56 @@ export const enquirySchema = z
     name: fullNameSchema,
     mobile: mobileSchema,
     message: longText(LIMITS.messageMax, "Message").pipe(z.string().min(5, "Please enter your message.")),
+    website: z.string().max(200).optional(),
+    fillMs: z.number().int().min(0).max(86_400_000).optional(),
+  })
+  .strict();
+
+/* ------------------------------------------------------------------ */
+/* "Attach your vehicle" applications (drivers and vehicle owners)     */
+/* ------------------------------------------------------------------ */
+
+/** Selectable years of manufacture: this year (IST) and the 25 before it. */
+export function manufactureYears(now: Date = new Date()): number[] {
+  const year = Number(todayInIst(now).slice(0, 4));
+  return Array.from({ length: 26 }, (_, i) => year - i);
+}
+
+const emailSchema = z
+  .string({ error: "Please enter your e-mail address." })
+  .trim()
+  .min(1, "Please enter your e-mail address.")
+  .max(254, "Please enter a valid e-mail address.")
+  .pipe(z.email("Please enter a valid e-mail address."));
+
+const LICENSE_MESSAGE = "Please enter a valid driving license number.";
+const licenseNumberSchema = z
+  .string({ error: LICENSE_MESSAGE })
+  .transform((s) => collapse(s).toUpperCase())
+  .pipe(
+    z
+      .string()
+      .regex(/^[A-Z0-9][A-Z0-9 /-]{6,18}[A-Z0-9]$/, LICENSE_MESSAGE)
+      .refine((v) => v.replace(/\D/g, "").length >= 6, LICENSE_MESSAGE),
+  );
+
+/** Text inputs stay strings here so the browser and the Cloud Function can share one schema. */
+export const partnerApplicationSchema = z
+  .object({
+    name: fullNameSchema,
+    email: emailSchema,
+    mobile: mobileSchema,
+    experienceYears: z
+      .string({ error: "Please enter your years of experience." })
+      .trim()
+      .regex(/^(\d|[1-5]\d|60)$/, "Enter your experience in whole years (0 to 60)."),
+    licenseNumber: licenseNumberSchema,
+    vehicleId: z.union([z.literal(""), vehicleIdSchema]).optional(),
+    manufactureYear: z
+      .string()
+      .refine((v) => v === "" || manufactureYears().some((y) => String(y) === v), "Please select a year from the list.")
+      .optional(),
+    consent: z.literal(true, { error: "Please agree so we can use these details to review your application." }),
     website: z.string().max(200).optional(),
     fillMs: z.number().int().min(0).max(86_400_000).optional(),
   })

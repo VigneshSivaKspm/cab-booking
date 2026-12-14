@@ -28,6 +28,7 @@ const Contact = preloadable(() => import("@/pages/Contact"));
 const Track = lazy(() => import("@/pages/Track"));
 const BookingSuccess = lazy(() => import("@/pages/BookingSuccess"));
 const Faq = preloadable(() => import("@/pages/Faq"));
+const AttachVehicle = preloadable(() => import("@/pages/AttachVehicle"));
 const Legal = lazy(() => import("@/pages/Legal"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
@@ -39,6 +40,7 @@ const PRERENDERED_ROUTES: Record<string, { preload: () => Promise<void> }> = {
   "/about": About,
   "/contact": Contact,
   "/faq": Faq,
+  "/attach-your-vehicle": AttachVehicle,
 };
 
 export const preloadRoute = (path: string) => PRERENDERED_ROUTES[path.replace(/\/+$/, "")]?.preload() ?? Promise.resolve();
@@ -72,6 +74,7 @@ export default function App() {
             <Route path="track" element={<Track />} />
             <Route path="booking-success" element={<BookingSuccess />} />
             <Route path="faq" element={<Faq />} />
+            <Route path="attach-your-vehicle" element={<AttachVehicle />} />
             <Route path="privacy-policy" element={<Legal />} />
             <Route path="terms-and-conditions" element={<Legal />} />
             <Route path="cancellation-policy" element={<Legal />} />

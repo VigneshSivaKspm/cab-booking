@@ -20,6 +20,8 @@ import {
   STATUS_TRANSITIONS,
   BOOKING_STATUSES,
   bookingReferenceSchema,
+  manufactureYears,
+  partnerApplicationSchema,
 } from "../../shared";
 
 const APPROVED = [
@@ -218,5 +220,26 @@ describe("roles & references", () => {
     expect(bookingReferenceSchema.safeParse("cab-20261212-a7x9k2").success).toBe(true);
     expect(bookingReferenceSchema.safeParse("CAB-20261212-A7X9K0").success).toBe(false);
     expect(bookingReferenceSchema.safeParse("CAB-1-ABC").success).toBe(false);
+  });
+});
+
+describe("vehicle attachment applications", () => {
+  const valid = { name: "Kumar R", email: " kumar@example.test ", mobile: "9876543210", experienceYears: "8", licenseNumber: "tn-09 20150012345", consent: true };
+
+  it("normalises a valid application, with the vehicle fields optional", () => {
+    const r = partnerApplicationSchema.parse(valid);
+    expect(r).toMatchObject({ email: "kumar@example.test", mobile: "+919876543210", licenseNumber: "TN-09 20150012345" });
+    expect(partnerApplicationSchema.safeParse({ ...valid, vehicleId: "", manufactureYear: "" }).success).toBe(true);
+  });
+
+  it("rejects bad values and unknown fields", () => {
+    for (const over of [{ email: "a@b" }, { experienceYears: "" }, { experienceYears: "61" }, { experienceYears: "2.5" }, { licenseNumber: "ABCDEFGHIJ" }, { manufactureYear: "1900" }, { consent: false }, { extra: 1 }]) {
+      expect(partnerApplicationSchema.safeParse({ ...valid, ...over }).success, JSON.stringify(over)).toBe(false);
+    }
+  });
+
+  it("offers this year and the 25 before it, on the IST calendar", () => {
+    const years = manufactureYears(new Date("2026-12-31T19:00:00Z")); // already 1 January in India
+    expect([years[0], years.at(-1), years.length]).toEqual([2027, 2002, 26]);
   });
 });

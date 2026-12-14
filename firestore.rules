@@ -71,6 +71,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Driver / vehicle-owner applications hold licence numbers: owner and admin only.
+    match /partner_applications/{id} {
+      allow read: if isManager();
+      allow write: if false;
+    }
+
     // Internal bookkeeping — backend only.
     match /booking_access_tokens/{id} { allow read, write: if false; }
     match /booking_refs/{id}          { allow read, write: if false; }

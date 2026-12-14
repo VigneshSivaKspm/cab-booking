@@ -74,7 +74,8 @@ export function Header() {
       {open && (
         <div id="mobile-menu" className="border-t border-line bg-white lg:hidden">
           <nav aria-label="Mobile" className="container-page flex flex-col gap-1 py-3">
-            {NAV.map((n) => (
+            {/* The mobile menu has room for the driver link; the desktop bar does not. */}
+            {[...NAV, { to: "/attach-your-vehicle", label: "Attach Your Vehicle" }].map((n) => (
               <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => cx("flex min-h-12 items-center rounded-xl px-3 text-base font-semibold", isActive ? "bg-blue-tint text-blue" : "text-navy hover:bg-navy/5")}>
                 {n.label}
               </NavLink>

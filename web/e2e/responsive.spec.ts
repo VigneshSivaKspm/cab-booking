@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const WIDTHS = [320, 360, 390, 430, 768, 1280, 1920, 2560];
-const PAGES = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/track", "/privacy-policy", "/does-not-exist"];
+const PAGES = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/attach-your-vehicle", "/track", "/privacy-policy", "/does-not-exist"];
 
 for (const width of WIDTHS) {
   test.describe(`viewport ${width}px`, () => {

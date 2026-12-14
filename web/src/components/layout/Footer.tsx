@@ -45,6 +45,7 @@ export function Footer() {
               ["/contact", "Contact Us"],
               ["/track", "Track Booking"],
               ["/faq", "FAQ"],
+              ["/attach-your-vehicle", "Attach Your Vehicle"],
             ].map(([to, label]) => (
               <li key={to}>
                 <Link to={to} className="hover:text-gold hover:underline">

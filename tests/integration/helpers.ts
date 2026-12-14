@@ -92,7 +92,7 @@ export async function clearFirestore() {
 }
 
 const ALL_FUNCTIONS = [
-  'createBooking','getBookingByToken','requestTrackingOtp','verifyTrackingOtp','submitEnquiry',
+  'createBooking','getBookingByToken','requestTrackingOtp','verifyTrackingOtp','submitEnquiry','submitPartnerApplication',
   'adminCreateBooking','adminUpdateBooking','adminAddNote','adminSetQuotation','adminChangeStatus',
   'adminDashboardStats','adminUpdateVehicle','adminUpdateSettings',
 ];

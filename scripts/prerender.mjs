@@ -37,6 +37,7 @@ const ROUTES = [
   { path: "/about", source: "src/pages/About.tsx", priority: "0.5" },
   { path: "/contact", source: "src/pages/Contact.tsx", priority: "0.6" },
   { path: "/faq", source: "src/pages/Faq.tsx", priority: "0.6" },
+  { path: "/attach-your-vehicle", source: "src/pages/AttachVehicle.tsx", priority: "0.5" },
 ];
 
 async function exists(p) {
