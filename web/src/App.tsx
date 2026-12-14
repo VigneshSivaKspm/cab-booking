@@ -1,6 +1,6 @@
 import { ComponentType, lazy, Suspense, useEffect } from "react";
 import { domAnimation, LazyMotion } from "motion/react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { Layout } from "@/components/layout/Layout";
 import { SettingsProvider } from "@/hooks/useSettings";
 import Home from "@/pages/Home";
@@ -25,8 +25,6 @@ const Fleet = preloadable(() => import("@/pages/Fleet"));
 const Locations = preloadable(() => import("@/pages/Locations"));
 const About = preloadable(() => import("@/pages/About"));
 const Contact = preloadable(() => import("@/pages/Contact"));
-const Track = lazy(() => import("@/pages/Track"));
-const BookingSuccess = lazy(() => import("@/pages/BookingSuccess"));
 const Faq = preloadable(() => import("@/pages/Faq"));
 const AttachVehicle = preloadable(() => import("@/pages/AttachVehicle"));
 const Legal = lazy(() => import("@/pages/Legal"));
@@ -71,8 +69,9 @@ export default function App() {
             <Route path="locations" element={<Locations />} />
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
-            <Route path="track" element={<Track />} />
-            <Route path="booking-success" element={<BookingSuccess />} />
+            {/* Old links: tracking and confirmation pages went away with the move to WhatsApp */}
+            <Route path="track" element={<Navigate to="/contact" replace />} />
+            <Route path="booking-success" element={<Navigate to="/book" replace />} />
             <Route path="faq" element={<Faq />} />
             <Route path="attach-your-vehicle" element={<AttachVehicle />} />
             <Route path="privacy-policy" element={<Legal />} />

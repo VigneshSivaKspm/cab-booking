@@ -90,10 +90,9 @@ test("404 page is helpful and links home", async ({ page }) => {
   await expect(page.getByRole("link", { name: /home/i }).first()).toBeVisible();
 });
 
-test("tracking page asks for reference + verification and does not leak data", async ({ page }) => {
+test("old tracking links land on the contact page", async ({ page }) => {
   await page.goto("/track");
-  await expect(page.getByLabel(/booking reference/i)).toBeVisible();
-  await expect(page.getByLabel(/mobile/i).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("prerendered forms are inert until the app is live, so early typing is never lost", async ({ browser }) => {

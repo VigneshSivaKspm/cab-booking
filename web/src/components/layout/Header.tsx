@@ -14,7 +14,6 @@ export const NAV = [
   { to: "/locations", label: "Service Locations" },
   { to: "/about", label: "About Us" },
   { to: "/contact", label: "Contact Us" },
-  { to: "/track", label: "Track Booking" },
 ] as const;
 
 export function Header() {

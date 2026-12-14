@@ -13,6 +13,8 @@ export const env = {
   functionsRegion: (e.VITE_FUNCTIONS_REGION as string | undefined) || "asia-south1",
   appCheckSiteKey: e.VITE_APPCHECK_SITE_KEY as string | undefined,
   appCheckDebug: e.VITE_APPCHECK_DEBUG === "true",
+  /** Number that receives every booking, application and message. */
+  whatsappNumber: (e.VITE_WHATSAPP_NUMBER as string | undefined) || "",
   siteUrl: ((e.VITE_SITE_URL as string | undefined) || "").replace(/\/$/, ""),
   isDev: e.DEV,
 };

@@ -13,15 +13,15 @@ interface Item {
 }
 
 const ITEMS: Item[] = [
-  { q: "How do I request a booking?", a: "Fill in the booking form with your name, mobile number, pickup city, destination, pickup date and time, and choose a vehicle. Review your details and submit the request. You will receive a unique booking reference straight away." },
+  { q: "How do I request a booking?", a: "Fill in the booking form with your name, mobile number, pickup city, destination, pickup date and time, and choose a vehicle. Review your details, then send the ready-made message on WhatsApp. We receive your request once you press send." },
   { q: "Do I need to pay online?", a: "No. No online payment is required to submit a booking request." },
-  { q: "Is my booking confirmed as soon as I submit it?", a: "No. Submitting the form creates a booking request with the status “Pending Confirmation”. Your reservation is confirmed only after our team has checked availability, shared a quotation and confirmed it with you." },
-  { q: "How will I know the price?", a: "We do not show automatic fares. Our team prepares a quotation based on your actual travel requirements and contacts you. You can also see the quotation on the Track Booking page once it has been provided." },
+  { q: "Is my booking confirmed as soon as I submit it?", a: "No. Sending your details creates a booking request only. Your reservation is confirmed only after our team has checked availability, shared a quotation and confirmed it with you." },
+  { q: "How will I know the price?", a: "We do not show automatic fares. Our team prepares a quotation based on your actual travel requirements and contacts you." },
   { q: `Which cities can I be picked up from?`, a: `Pickups are available from ${PICKUP_CITIES.length} approved cities across Tamil Nadu and Puducherry. See the Service Locations page for the full list. Pickups from other locations cannot be requested.` },
   { q: "Can I travel to any destination?", a: "You can enter any destination — a city, address, airport, railway station, hotel or landmark. Whether a destination can be served is confirmed by our team when they review your request." },
   { q: "Which vehicles can I choose from?", a: "Force Urbania, Tempo Traveller A/C, Innova Crysta, Swift / Etios, A/C Sleeper Bus and Volvo Bus. Availability is confirmed for each request." },
-  { q: "How can I track my booking?", a: "Use the Track Booking page with your booking reference. For your privacy we verify access before showing booking details: use the secure link shown after you book, or verify with a one-time code sent to your mobile number when that service is available.", rich: <>Open <Link to="/track" className="font-semibold text-blue underline">Track Booking</Link> to check your status.</> },
-  { q: "Can I change or cancel my booking?", a: "Please contact us as early as possible with your booking reference. Cancellation terms are described on our Cancellation Policy page.", rich: <>See the <Link to="/cancellation-policy" className="font-semibold text-blue underline">Cancellation Policy</Link>.</> },
+  { q: "How can I check on my request?", a: "Reply in the same WhatsApp chat you used to send it, and our team will update you." },
+  { q: "Can I change or cancel my booking?", a: "Please message us as early as possible in the same WhatsApp chat. Cancellation terms are described on our Cancellation Policy page.", rich: <>See the <Link to="/cancellation-policy" className="font-semibold text-blue underline">Cancellation Policy</Link>.</> },
   { q: "What happens to my personal information?", a: "We collect only what is needed to handle your request. Read our Privacy Policy for details.", rich: <>See the <Link to="/privacy-policy" className="font-semibold text-blue underline">Privacy Policy</Link>.</> },
 ];
 
@@ -30,7 +30,7 @@ export default function Faq() {
   useSeo(
     {
       title: `Frequently Asked Questions | ${brandName}`,
-      description: "Answers about booking requests, quotations, pickup cities, destinations, vehicles, tracking and cancellations.",
+      description: "Answers about booking requests, quotations, pickup cities, destinations, vehicles and cancellations.",
       path: "/faq",
       jsonLd: [
         breadcrumbLd([{ name: "Home", path: "/" }, { name: "FAQ", path: "/faq" }], siteUrl),
@@ -41,7 +41,7 @@ export default function Faq() {
   );
   return (
     <>
-      <PageHeader title="Frequently Asked Questions" intro="Quick answers about booking, quotations and tracking." crumbs={[{ name: "FAQ", path: "/faq" }]} />
+      <PageHeader title="Frequently Asked Questions" intro="Quick answers about booking, quotations and cancellations." crumbs={[{ name: "FAQ", path: "/faq" }]} />
       <section className="section">
         <div className="container-page max-w-3xl">
           <div className="space-y-3">

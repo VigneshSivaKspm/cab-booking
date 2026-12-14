@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, IdCard, Loader2, LucideIcon, Mail, Send, Smartphone, SquareUser, User } from "lucide-react";
+import { IdCard, LucideIcon, Mail, Send, Smartphone, SquareUser, User } from "lucide-react";
 import { manufactureYears, partnerApplicationSchema, VEHICLE_CATEGORIES } from "@shared";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Field } from "@/components/ui/Field";
 import { useSettings } from "@/hooks/useSettings";
-import { api, ApiError } from "@/lib/api";
+import { WhatsAppHandoff } from "@/components/ui/WhatsAppHandoff";
+import { buildApplicationMessage, openWhatsApp, WHATSAPP_UNAVAILABLE, whatsappUrl } from "@/lib/whatsapp";
+import { track } from "@/lib/analytics";
 import { breadcrumbLd, useSeo } from "@/lib/seo";
 
 const formSchema = partnerApplicationSchema.omit({ website: true, fillMs: true });
@@ -24,7 +26,7 @@ const TEXT_FIELDS: { name: "name" | "email" | "mobile" | "experienceYears" | "li
 ];
 
 export default function AttachVehicle() {
-  const { brandName, siteUrl } = useSettings();
+  const { brandName, siteUrl, settings, hasWhatsapp } = useSettings();
   useSeo(
     {
       title: `Attach Your Vehicle | ${brandName}`,
@@ -34,11 +36,8 @@ export default function AttachVehicle() {
     },
     siteUrl,
   );
-  const [sent, setSent] = useState(false);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const opened = useRef(Date.now());
-  const trap = useRef<HTMLInputElement>(null);
   const {
     register,
     handleSubmit,
@@ -50,18 +49,14 @@ export default function AttachVehicle() {
     defaultValues: { name: "", email: "", mobile: "", experienceYears: "", licenseNumber: "", vehicleId: "", manufactureYear: "", consent: false as unknown as true },
   });
 
-  async function onSubmit(v: Out) {
-    setBusy(true);
+  function onSubmit(v: Out) {
+    if (!hasWhatsapp) return setErr(WHATSAPP_UNAVAILABLE);
     setErr(null);
-    try {
-      await api.submitPartnerApplication({ ...v, fillMs: Date.now() - opened.current, website: trap.current?.value ?? "" });
-      setSent(true);
-      reset();
-    } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+    const url = whatsappUrl(settings.contact.whatsapp, buildApplicationMessage(v));
+    track("whatsapp_cta_clicked", { source: "attach_vehicle_form" });
+    openWhatsApp(url);
+    setSentUrl(url);
+    reset();
   }
 
   return (
@@ -70,15 +65,12 @@ export default function AttachVehicle() {
       <section className="section">
         <div className="container-page max-w-2xl">
           <div className="card relative p-6 sm:p-8">
-            {sent ? (
-              <div role="status" className="rounded-2xl bg-emerald-50 p-5 text-emerald-900">
-                <CheckCircle2 aria-hidden="true" className="size-7" />
-                <p className="mt-2 font-bold">Thank you. Your details have been received.</p>
-                <p className="mt-1 text-sm">Our team will review them and contact you if we can take this further.</p>
-                <button type="button" className="btn btn-outline mt-4" onClick={() => setSent(false)}>
-                  Send another application
+            {sentUrl ? (
+              <WhatsAppHandoff url={sentUrl}>
+                <button type="button" className="btn btn-dark" onClick={() => setSentUrl(null)}>
+                  New application
                 </button>
-              </div>
+              </WhatsAppHandoff>
             ) : (
               <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4" aria-label="Attach your vehicle">
                 {TEXT_FIELDS.map(({ name, label, icon: Icon, ...input }) => (
@@ -119,7 +111,7 @@ export default function AttachVehicle() {
                   <label className="flex items-start gap-3 text-sm">
                     <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue" aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? "consent-error" : undefined} {...register("consent")} />
                     <span>
-                      I agree that these details, including my license number, may be used to review my application, as described in the{" "}
+                      I agree to send these details, including my license number, on WhatsApp so that my application can be reviewed, as described in the{" "}
                       <Link to="/privacy-policy" className="font-semibold text-blue underline">
                         Privacy Policy
                       </Link>
@@ -132,19 +124,15 @@ export default function AttachVehicle() {
                     </p>
                   )}
                 </div>
-                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                  <label>
-                    Website <input ref={trap} type="text" tabIndex={-1} autoComplete="off" />
-                  </label>
-                </div>
                 {err && (
                   <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">
                     {err}
                   </p>
                 )}
-                <button type="submit" className="btn btn-blue btn-lg w-full" disabled={busy}>
-                  {busy ? <Loader2 aria-hidden="true" className="size-5 animate-spin" /> : <Send aria-hidden="true" className="size-5" />} Submit
+                <button type="submit" className="btn btn-blue btn-lg w-full">
+                  <Send aria-hidden="true" className="size-5" /> Send on WhatsApp
                 </button>
+                <p className="text-xs text-muted">You can add photos of your vehicle in the same chat.</p>
               </form>
             )}
           </div>

@@ -50,7 +50,6 @@ Vercel serves the website only. Cloud Functions, Firestore, Auth and Storage sti
 | Strict typecheck | `npm run typecheck` | passes |
 | Shared rules unit tests | `npm run test:unit` | 107 passing |
 | Component tests | `npm run test -w web` | 11 passing |
-| Full-stack browser flow (UI + emulated backend) | `npm run test:fullstack` | 1 flow passing |
 | Emulator integration (rules + functions) | `npm run test:rules` | 73 passing |
 | Production build + prerender | `npm run build` | passes |
 | Playwright e2e | `npm run test:e2e` | 117 passing |

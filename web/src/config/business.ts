@@ -1,5 +1,6 @@
 import type { PublicSettings } from "@shared";
 import { DEFAULT_THEME } from "./theme";
+import { env } from "./env";
 
 /**
  * BUSINESS CONFIGURATION — single place for business identity & contact data.
@@ -11,6 +12,13 @@ import { DEFAULT_THEME } from "./theme";
  * Admin → Business Settings, which overrides these defaults at runtime.
  */
 
+/** Accepts "98765 43210", "919876543210" or "+91 98765 43210" and returns "+919876543210". */
+function toWhatsappNumber(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : `+${digits}`;
+}
+
 /** Neutral descriptive wordmark used ONLY while no company name has been supplied. */
 export const BRAND_FALLBACK_NAME = "Cab & Group Travel";
 
@@ -19,7 +27,7 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   tagline: "",
   logoUrl: "",
   colors: { ...DEFAULT_THEME },
-  contact: { phone: "", whatsapp: "", email: "", address: "", hours: "" },
+  contact: { phone: "", whatsapp: toWhatsappNumber(env.whatsappNumber), email: "", address: "", hours: "" },
   social: { facebook: "", instagram: "", youtube: "", x: "", linkedin: "" },
   seo: { siteTitle: "", siteDescription: "", ogImageUrl: "", siteUrl: "" },
   homepage: { heroHeadline: "", heroSubtext: "" },

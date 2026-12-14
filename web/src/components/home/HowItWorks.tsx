@@ -4,7 +4,7 @@ import { CarFront, CheckCircle2, ClipboardList, Send } from "lucide-react";
 const STEPS = [
   { icon: ClipboardList, title: "Enter Your Journey Details", text: "Tell us your pickup city, destination, date and time." },
   { icon: CarFront, title: "Choose Your Vehicle", text: "Pick the vehicle category that suits your group." },
-  { icon: Send, title: "Submit Your Booking Request", text: "Review your details and send the request — no payment needed." },
+  { icon: Send, title: "Send It on WhatsApp", text: "Review your details and send the message — no payment needed." },
   { icon: CheckCircle2, title: "Receive Confirmation from Our Team", text: "We check availability, share a quotation and confirm with you." },
 ];
 

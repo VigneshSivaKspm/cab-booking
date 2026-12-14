@@ -20,6 +20,19 @@ async function fillValidForm(page: Page, city = "Madurai") {
   await page.getByRole("checkbox").check();
 }
 
+/** Runs the action and returns the text of the WhatsApp message it opened (without contacting WhatsApp). */
+async function sentMessage(page: Page, action: () => Promise<void>): Promise<string> {
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }));
+  const popup = page.context().waitForEvent("page");
+  await action();
+  const tab = await popup;
+  await tab.waitForURL(/wa\.me/);
+  const url = new URL(tab.url());
+  await tab.close();
+  expect(url.pathname).toBe("/910000000000");
+  return url.searchParams.get("text") ?? "";
+}
+
 test.describe("booking form", () => {
   test("offers exactly the 35 approved cities and no Other / Select All", async ({ page }) => {
     await page.goto("/book");
@@ -53,23 +66,25 @@ test.describe("booking form", () => {
     await expect(page.getByPlaceholder("Enter your full name")).toBeFocused();
   });
 
-  test("valid form → review step → backend failure keeps the values and shows a friendly message", async ({ page }) => {
+  test("valid form → review step → WhatsApp opens with the details filled in", async ({ page }) => {
     await page.goto("/book");
     await fillValidForm(page);
     await page.getByRole("button", { name: /Request My Booking/ }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Madurai");
     await expect(dialog).toContainText("Chennai International Airport");
     await expect(dialog).toContainText("Innova Crysta");
     await expect(dialog).toContainText("not a confirmed reservation");
-    await expect(dialog).not.toContainText(/booking confirmed/i);
-    await dialog.getByRole("button", { name: /Confirm & Submit/ }).click();
-    // No backend is configured/reachable in this environment.
-    await expect(page.getByRole("alert").filter({ hasText: /try again|connection|unable|not available|contact/i }).first()).toBeVisible();
+
+    const message = await sentMessage(page, () => dialog.getByRole("button", { name: "Send on WhatsApp" }).click());
+    for (const part of ["Name: Ravi Kumar S.", "Mobile: +919876543210", "Pickup City: Madurai", "Drop Location: Chennai International Airport", "Preferred Vehicle: Innova Crysta"]) {
+      expect(message).toContain(part);
+    }
+    // Nothing is received until the visitor presses Send in WhatsApp.
+    await expect(dialog).toContainText("press Send in WhatsApp");
+    await expect(dialog).not.toContainText(/booking confirmed|has been received/i);
+    await dialog.getByRole("button", { name: "Done" }).click();
     await expect(page.getByPlaceholder("Enter your full name")).toHaveValue("Ravi Kumar S.");
-    await expect(page.getByPlaceholder("Enter your destination")).toHaveValue("Chennai International Airport");
-    expect(await page.locator("body").innerText()).not.toMatch(/stack|TypeError|firestore|undefined/i);
   });
 
   test("Edit Details returns to the form without losing data", async ({ page }) => {
@@ -79,17 +94,6 @@ test.describe("booking form", () => {
     await page.getByRole("dialog").getByRole("button", { name: /Edit Details/ }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("combobox", { name: /Pickup Location/ })).toHaveValue("Coimbatore");
-  });
-
-  test("unreachable network is reported as a connection problem", async ({ page, context }) => {
-    await page.goto("/book");
-    await fillValidForm(page);
-    await context.setOffline(true);
-    await page.getByRole("button", { name: /Request My Booking/ }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /Confirm & Submit/ }).click();
-    await expect(page.getByRole("alert").first()).toBeVisible();
-    await context.setOffline(false);
-    await expect(page.getByPlaceholder("Enter your full name")).toHaveValue("Ravi Kumar S.");
   });
 });
 
@@ -114,12 +118,51 @@ test.describe("entry points preselect values", () => {
   });
 });
 
+test.describe("other forms also go to WhatsApp", () => {
+  test("vehicle application", async ({ page }) => {
+    await page.goto("/attach-your-vehicle");
+    const form = page.getByRole("form", { name: "Attach your vehicle" });
+    await form.getByLabel("Name").fill("Murugan P");
+    await form.getByLabel("E-mail Address").fill("murugan@example.test");
+    await form.getByLabel("Phone").fill("9876543210");
+    await form.getByLabel("Years of Experience").fill("8");
+    await form.getByRole("textbox", { name: "License Number" }).fill("TN58 20150012345");
+    await form.getByLabel("Type of Vehicle").selectOption("volvo-bus");
+    await form.getByRole("checkbox").check();
+    const message = await sentMessage(page, () => form.getByRole("button", { name: "Send on WhatsApp" }).click());
+    for (const part of ["attach my vehicle", "Name: Murugan P", "E-mail: murugan@example.test", "License Number: TN58 20150012345", "Type of Vehicle: Volvo Bus"]) {
+      expect(message).toContain(part);
+    }
+    await expect(page.getByRole("status")).toContainText("press Send in WhatsApp");
+  });
+
+  test("contact message", async ({ page }) => {
+    await page.goto("/contact");
+    await page.getByLabel("Full Name").fill("Anita");
+    await page.getByLabel("Mobile Number").fill("9876543210");
+    await page.getByLabel("Message").fill("Do you travel to Ooty?");
+    const message = await sentMessage(page, () => page.getByRole("button", { name: "Send on WhatsApp" }).click());
+    expect(message).toContain("Name: Anita");
+    expect(message).toContain("Do you travel to Ooty?");
+  });
+});
+
+test.describe("home hero", () => {
+  test("shows all six vehicles and choosing one selects it in the form", async ({ page }) => {
+    await page.goto("/");
+    const fleet = page.getByRole("list", { name: "Our vehicles" });
+    for (const name of VEHICLES) await expect(fleet.getByRole("button", { name: `Choose ${name}` })).toBeVisible();
+    await fleet.getByRole("button", { name: "Choose Volvo Bus" }).click();
+    await expect(page.getByRole("radio", { name: /Volvo Bus/ })).toBeChecked();
+  });
+});
+
 test.describe("honest contact UI", () => {
-  test("no phone or WhatsApp button appears while none is configured", async ({ page }) => {
+  test("WhatsApp links use the configured number and no phone number is invented", async ({ page }) => {
     await page.goto("/");
     await page.waitForSelector("h1");
     await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
-    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Chat with us on WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/910000000000\?/);
   });
 
   test("no invented ratings, prices or counts", async ({ page }) => {

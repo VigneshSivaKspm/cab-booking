@@ -23,8 +23,7 @@
     "seed:firestore": "node scripts/seed-firestore.mjs",
     "admin:create": "node scripts/create-admin.mjs",
     "gen:indexes": "node scripts/generate-indexes.mjs",
-    "deploy": "npm run build && firebase deploy",
-    "test:fullstack": "npm run sync:shared && npm run build -w functions && firebase emulators:exec --only auth,firestore,functions,storage --project demo-cab-booking \"cd web && npx playwright test -c playwright.fullstack.config.ts\""
+    "deploy": "npm run build && firebase deploy"
   },
   "dependencies": {
     "zod": "^4.6.7"

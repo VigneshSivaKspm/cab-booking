@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const INDEXABLE = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/attach-your-vehicle"];
-const PRIVATE = ["/track", "/booking-success", "/admin/login"];
+const PRIVATE = ["/admin/login"];
 
 for (const path of INDEXABLE) {
   test(`SEO basics on ${path}`, async ({ page }) => {
@@ -47,7 +47,6 @@ test("prerendered HTML contains real content without running JavaScript", async 
 test("robots.txt blocks private areas", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
   expect(body).toContain("Disallow: /admin");
-  expect(body).toContain("Disallow: /track");
 });
 
 test("home page structured data makes no unverified claims", async ({ page }) => {

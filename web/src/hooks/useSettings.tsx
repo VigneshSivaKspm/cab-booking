@@ -3,6 +3,7 @@ import { getPickupCity, VEHICLE_CATEGORIES, VehicleCategory, VehicleDoc, PublicS
 import { BRAND_FALLBACK_NAME, DEFAULT_SETTINGS, isUsablePhone, mergeSettings } from "@/config/business";
 import { applyTheme } from "@/config/theme";
 import { env, firebaseConfigured } from "@/config/env";
+import { VEHICLE_PHOTOS } from "@/config/vehiclePhotos";
 import { configureAnalytics } from "@/lib/analytics";
 import { restGetDoc, restListDocs } from "@/lib/firestoreRest";
 
@@ -35,7 +36,7 @@ function buildVehicles(docs: Map<string, VehicleDoc>): VehicleView[] {
     const d = docs.get(v.id);
     return {
       ...v,
-      imageUrl: d?.imageUrl ?? "",
+      imageUrl: d?.imageUrl || VEHICLE_PHOTOS[v.id] || "",
       seatingCapacity: d?.seatingCapacity ?? null,
       amenities: d?.amenities ?? [],
       available: d?.available ?? true,

@@ -33,9 +33,11 @@ When you submit a booking request we collect only what is needed to handle it:
 - Your name and mobile number
 - Your pickup city, drop location, pickup date and time
 - The vehicle category you selected
-- Technical data needed to keep the service secure (for example, abuse-prevention counters)
 
 We do not ask for payment card details, passwords or identity documents to submit a booking request.
+
+## How your details reach us
+This website does not store what you type on a server of ours. When you choose to send, your details are placed in a WhatsApp message addressed to us, and we receive them only if you send it. WhatsApp handles that message under its own privacy policy. Some of what you type in the booking form may be kept in your own browser until you close it, so that you do not lose it.
 
 ## If you apply to attach your vehicle
 We collect your name, e-mail address, mobile number, years of driving experience, driving license number and, if you give them, the vehicle type and year of manufacture. We use these only to review your application and contact you about it.
@@ -43,7 +45,6 @@ We collect your name, e-mail address, mobile number, years of driving experience
 ## How we use it
 - To review your request, check availability and prepare a quotation
 - To contact you about your request, including by phone, SMS, WhatsApp or email where those channels are configured
-- To let you track your booking status
 - To prevent spam, fraud and misuse of the service
 
 ## Optional analytics
@@ -59,7 +60,7 @@ You may ask us to access, correct or erase the personal information we hold abou
 [Business owner to complete: legal entity name, registered address and the name/contact of the person responsible for privacy queries.]`,
 
   terms: `## Booking requests
-Submitting the booking form creates a booking request. It is not a confirmed reservation. A reservation is confirmed only when our team confirms it to you after reviewing availability and providing a quotation.
+Sending your journey details to us creates a booking request. It is not a confirmed reservation. A reservation is confirmed only when our team confirms it to you after reviewing availability and providing a quotation.
 
 ## Information you provide
 You are responsible for providing accurate contact and journey details. Pickups are available only from the cities listed on our Service Locations page. Drop locations may be anywhere; whether a destination can be served is confirmed by our team.
@@ -77,16 +78,16 @@ Please see the Cancellation Policy.
 [Business owner to complete with legal advice: liability, jurisdiction and dispute-resolution terms.]`,
 
   cancellation: `## Cancelling a booking request
-If your plans change, please contact us as early as possible and quote your booking reference.
+If your plans change, please message us as early as possible and tell us your name and pickup date.
 
 ## Cancellation charges and refunds
 [Business owner to complete: any cancellation charges, advance-payment terms and refund rules. None are defined on this website until the business owner approves them.]
 
 ## Cancellations by us
-We may need to cancel or decline a request, for example if a vehicle is unavailable. When that happens the status of your booking changes to Cancelled or Rejected and, where possible, we will tell you the reason.`,
+We may need to cancel or decline a request, for example if a vehicle is unavailable. When that happens we will tell you and, where possible, give you the reason.`,
 
   quotation: `## From request to confirmed reservation
-1. Booking request: you submit your journey details. Status: Pending Confirmation.
+1. Booking request: you send us your journey details on WhatsApp.
 2. Under review: our team checks availability and your requirements.
 3. Quotation provided: we share a quotation for your journey.
 4. Confirmed: your reservation is confirmed only after our team confirms it to you.

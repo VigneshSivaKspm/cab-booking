@@ -130,8 +130,6 @@ const robots = [
   "User-agent: *",
   "Allow: /",
   "Disallow: /admin",
-  "Disallow: /track",
-  "Disallow: /booking-success",
   siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml` : "# Set SITE_URL at build time to publish the sitemap location.",
   "",
 ].join("\n");

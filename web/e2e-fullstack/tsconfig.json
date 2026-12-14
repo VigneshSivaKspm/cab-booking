@@ -1,5 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": { "types": ["node"], "baseUrl": ".." },
-  "include": ["./**/*.ts", "../playwright.fullstack.config.ts"]
-}

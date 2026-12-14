@@ -43,7 +43,6 @@ export function Footer() {
               ["/locations", "Service Locations"],
               ["/about", "About Us"],
               ["/contact", "Contact Us"],
-              ["/track", "Track Booking"],
               ["/faq", "FAQ"],
               ["/attach-your-vehicle", "Attach Your Vehicle"],
             ].map(([to, label]) => (

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Controller, Resolver, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangle, ArrowRight, Loader2, MessageCircle, ShieldCheck, WifiOff } from "lucide-react";
+import { AlertTriangle, ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
 import {
   BookingFormData,
   BookingFormValues,
@@ -20,11 +20,10 @@ import { TimePicker } from "@/components/ui/TimePicker";
 import { Modal } from "@/components/ui/Modal";
 import { VehicleSelector } from "@/components/vehicle/VehicleSelector";
 import { useSettings } from "@/hooks/useSettings";
-import { api, ApiError } from "@/lib/api";
-import { saveAccess } from "@/lib/bookingAccess";
 import { track } from "@/lib/analytics";
 import { draftStore, useDraft } from "@/lib/draftStore";
-import { buildEnquiryMessage, whatsappUrl } from "@/lib/whatsapp";
+import { buildEnquiryMessage, openWhatsApp, WHATSAPP_UNAVAILABLE, whatsappUrl } from "@/lib/whatsapp";
+import { WhatsAppHandoff } from "@/components/ui/WhatsAppHandoff";
 import { cx } from "@/lib/format";
 
 type FormInput = Omit<BookingFormValues, "acceptedTerms"> & { acceptedTerms: boolean };
@@ -38,20 +37,17 @@ interface Props {
 }
 
 export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
-  const navigate = useNavigate();
   const { settings, hasWhatsapp } = useSettings();
   const draft = useDraft();
   const [review, setReview] = useState<BookingFormData | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [banner, setBanner] = useState<{ kind: ApiError["kind"]; message: string; reference?: string } | null>(null);
-  const honeypot = useRef<HTMLInputElement>(null);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const started = useRef(false);
 
   const {
     control,
     register,
     handleSubmit,
-    setError,
     setValue,
     watch,
     getValues,
@@ -99,61 +95,19 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
     });
   }, [draft, getValues, setValue]);
 
-  const wa = useMemo(() => (hasWhatsapp ? (values: Partial<typeof draft.values>) => whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(values)) : null), [hasWhatsapp, settings.contact.whatsapp]);
-
   const onValid = (data: BookingFormData) => {
-    setBanner(null);
-    setReview(data);
+    setUnavailable(!hasWhatsapp);
+    setSentUrl(null);
+    if (hasWhatsapp) setReview(data);
   };
 
-  async function confirm() {
+  // Opened straight from the button click, so the browser does not block the new tab.
+  function send() {
     if (!review) return;
-    setSubmitting(true);
-    setBanner(null);
-    try {
-      const result = await api.createBooking({
-        fullName: review.fullName,
-        mobile: review.mobile,
-        pickupCityId: review.pickupCityId,
-        dropLocation: review.dropLocation,
-        pickupDate: review.pickupDate,
-        pickupTime: review.pickupTime,
-        vehicleId: review.vehicleId,
-        acceptedTerms: true,
-        idempotencyKey: draftStore.get().idempotencyKey,
-        fillMs: Date.now() - draftStore.get().startedAt,
-        website: honeypot.current?.value ?? "",
-      });
-      track("booking_request_submitted", { pickup_city_id: review.pickupCityId, vehicle_id: review.vehicleId });
-      saveAccess(result.reference, result.accessToken, result.accessExpiresAt);
-      try {
-        sessionStorage.setItem("cab.last.v1", JSON.stringify(result));
-      } catch {
-        /* ignore */
-      }
-      draftStore.reset();
-      setReview(null);
-      navigate("/booking-success", { state: { result } });
-    } catch (err) {
-      const e = err instanceof ApiError ? err : new ApiError("Something went wrong. Please try again.", "unknown");
-      setReview(null); // values stay in the form so the customer can fix and retry
-      if (e.kind === "city") {
-        setError("pickupCityId", { message: e.message });
-      } else if (e.kind === "validation" && e.issues.length) {
-        let mapped = false;
-        for (const i of e.issues) {
-          if (i.path && i.path in draftStore.get().values) {
-            setError(i.path as keyof FormInput, { message: i.message });
-            mapped = true;
-          }
-        }
-        if (!mapped) setBanner({ kind: e.kind, message: e.message });
-      } else {
-        setBanner({ kind: e.kind, message: e.message, reference: e.reference });
-      }
-    } finally {
-      setSubmitting(false);
-    }
+    const url = whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(review));
+    track("whatsapp_cta_clicked", { source: "booking_form" });
+    openWhatsApp(url);
+    setSentUrl(url);
   }
 
   const onDark = variant === "hero";
@@ -298,71 +252,49 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
         )}
       </div>
 
-      {/* Honeypot: invisible to people, tempting to bots */}
-      <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-0 w-0 overflow-hidden">
-        <label>
-          Website
-          <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
-
-      {banner && (
-        <div role="alert" className={cx("mt-5 flex items-start gap-3 rounded-xl border p-3.5 text-sm", banner.kind === "network" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-red-200 bg-red-50 text-red-900")}>
-          {banner.kind === "network" ? <WifiOff aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}
-          <div>
-            <p className="font-semibold">{banner.message}</p>
-            {banner.reference && <p className="mt-1">Existing request reference: <strong>{banner.reference}</strong></p>}
-          </div>
+      {unavailable && (
+        <div role="alert" className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm font-semibold text-amber-900">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          {WHATSAPP_UNAVAILABLE}
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary btn-lg mt-6 w-full" disabled={submitting}>
+      <button type="submit" className="btn btn-primary btn-lg mt-6 w-full">
         Request My Booking <ArrowRight aria-hidden="true" className="size-5" />
       </button>
       <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-muted">
         <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-blue" />
         No online payment required to submit your booking request.
       </p>
-
-      {wa && (
-        <div className="mt-4 border-t border-line pt-4 text-center">
-          <button
-            type="button"
-            className="btn btn-outline min-h-11 w-full text-[13px]"
-            onClick={() => {
-              track("whatsapp_cta_clicked", { source: "booking_form" });
-              window.open(wa(getValues()), "_blank", "noopener,noreferrer");
-            }}
-          >
-            <MessageCircle aria-hidden="true" className="size-4 text-green-700" /> Prefer WhatsApp? Send these details to us
-          </button>
-          <p className="mt-1.5 text-xs text-muted">Opens WhatsApp with your message pre-filled. Nothing is sent until you press send.</p>
-        </div>
-      )}
+      <p className="mt-1 text-center text-xs text-muted">Your request is sent to us on WhatsApp.</p>
 
       <Modal
         open={!!review}
-        onClose={() => !submitting && setReview(null)}
-        title="Review your booking request"
-        description="Please check your details. You can go back and edit anything before submitting."
+        onClose={() => setReview(null)}
+        title={sentUrl ? "Almost done" : "Review your booking request"}
+        description={sentUrl ? undefined : "Please check your details. You can go back and edit anything before sending."}
         footer={
-          <>
-            <button type="button" className="btn btn-outline" disabled={submitting} onClick={() => setReview(null)}>
-              Edit Details
-            </button>
-            <button type="button" className="btn btn-primary" disabled={submitting} onClick={confirm}>
-              {submitting ? (
-                <>
-                  <Loader2 aria-hidden="true" className="size-4 animate-spin" /> Submitting…
-                </>
-              ) : (
-                "Confirm & Submit Request"
-              )}
-            </button>
-          </>
+          sentUrl ? undefined : (
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setReview(null)}>
+                Edit Details
+              </button>
+              <button type="button" className="btn btn-primary" onClick={send}>
+                <MessageCircle aria-hidden="true" className="size-4" /> Send on WhatsApp
+              </button>
+            </>
+          )
         }
       >
-        {review && <ReviewSummary data={review} />}
+        {sentUrl ? (
+          <WhatsAppHandoff url={sentUrl}>
+            <button type="button" className="btn btn-dark" onClick={() => setReview(null)}>
+              Done
+            </button>
+          </WhatsAppHandoff>
+        ) : (
+          review && <ReviewSummary data={review} />
+        )}
       </Modal>
     </form>
   );

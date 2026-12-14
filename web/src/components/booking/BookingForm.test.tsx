@@ -33,6 +33,13 @@ describe("BookingForm", () => {
     await waitFor(() => expect(screen.getByPlaceholderText("Enter your full name")).toHaveFocus());
   });
 
+  it("has no WhatsApp number in tests, so it never pretends a request can be sent", async () => {
+    // The configured-number path is covered in the browser tests (.env.e2e).
+    renderApp(<BookingForm />);
+    expect(screen.getByText("Your request is sent to us on WhatsApp.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("rejects an invalid mobile number", async () => {
     const user = userEvent.setup();
     renderApp(<BookingForm />);

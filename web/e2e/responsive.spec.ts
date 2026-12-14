@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const WIDTHS = [320, 360, 390, 430, 768, 1280, 1920, 2560];
-const PAGES = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/attach-your-vehicle", "/track", "/privacy-policy", "/does-not-exist"];
+const PAGES = ["/", "/book", "/fleet", "/locations", "/about", "/contact", "/faq", "/attach-your-vehicle", "/privacy-policy", "/does-not-exist"];
 
 for (const width of WIDTHS) {
   test.describe(`viewport ${width}px`, () => {
@@ -29,7 +29,7 @@ test.describe("mobile chrome", () => {
     await expect(page.getByRole("link", { name: /Book Your Ride/ }).last()).toBeVisible();
     const menu = page.getByRole("button", { name: /menu/i });
     await menu.click();
-    await expect(page.getByRole("link", { name: "Track Booking" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Attach Your Vehicle" }).first()).toBeVisible();
     await page.keyboard.press("Escape");
   });
 });

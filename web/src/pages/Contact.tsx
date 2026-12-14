@@ -1,18 +1,18 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Clock, Loader2, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { enquirySchema } from "@shared";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Field } from "@/components/ui/Field";
 import { useSettings } from "@/hooks/useSettings";
 import { displayPhone, telHref } from "@/config/business";
-import { api, ApiError } from "@/lib/api";
+import { WhatsAppHandoff } from "@/components/ui/WhatsAppHandoff";
 import { track } from "@/lib/analytics";
 import { breadcrumbLd, useSeo } from "@/lib/seo";
-import { buildEnquiryMessage, whatsappUrl } from "@/lib/whatsapp";
+import { buildContactMessage, buildEnquiryMessage, openWhatsApp, WHATSAPP_UNAVAILABLE, whatsappUrl } from "@/lib/whatsapp";
 
 const formSchema = enquirySchema.pick({ name: true, mobile: true, message: true });
 type In = z.input<typeof formSchema>;
@@ -30,11 +30,8 @@ export default function Contact() {
     siteUrl,
   );
   const c = settings.contact;
-  const [sent, setSent] = useState(false);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const opened = useRef(Date.now());
-  const trap = useRef<HTMLInputElement>(null);
   const {
     register,
     handleSubmit,
@@ -42,18 +39,14 @@ export default function Contact() {
     formState: { errors },
   } = useForm<In, unknown, Out>({ resolver: zodResolver(formSchema), mode: "onTouched" });
 
-  async function onSubmit(v: Out) {
-    setBusy(true);
+  function onSubmit(v: Out) {
+    if (!hasWhatsapp) return setErr(WHATSAPP_UNAVAILABLE);
     setErr(null);
-    try {
-      await api.submitEnquiry({ ...v, fillMs: Date.now() - opened.current, website: trap.current?.value ?? "" });
-      setSent(true);
-      reset();
-    } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+    const url = whatsappUrl(c.whatsapp, buildContactMessage(v));
+    track("whatsapp_cta_clicked", { source: "contact_form" });
+    openWhatsApp(url);
+    setSentUrl(url);
+    reset();
   }
 
   const hasAny = hasPhone || hasWhatsapp || hasEmail || hasAddress || !!c.hours;
@@ -131,14 +124,13 @@ export default function Contact() {
 
           <div className="card relative p-6 sm:p-8">
             <h2 className="text-2xl font-extrabold">Send us a message</h2>
-            {sent ? (
-              <div role="status" className="mt-5 rounded-2xl bg-emerald-50 p-5 text-emerald-900">
-                <CheckCircle2 aria-hidden="true" className="size-7" />
-                <p className="mt-2 font-bold">Thank you — your message has been received.</p>
-                <p className="mt-1 text-sm">Our team will get back to you on the mobile number you provided.</p>
-                <button type="button" className="btn btn-outline mt-4" onClick={() => setSent(false)}>
-                  Send another message
-                </button>
+            {sentUrl ? (
+              <div className="mt-5">
+                <WhatsAppHandoff url={sentUrl}>
+                  <button type="button" className="btn btn-dark" onClick={() => setSentUrl(null)}>
+                    New message
+                  </button>
+                </WhatsAppHandoff>
               </div>
             ) : (
               <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
@@ -151,18 +143,13 @@ export default function Contact() {
                 <Field label="Message" required error={errors.message?.message} hint="Please don’t include payment or ID card details.">
                   {({ id, describedBy, invalid }) => <textarea id={id} rows={5} maxLength={1500} className="input min-h-32 py-3" placeholder="How can we help?" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("message")} />}
                 </Field>
-                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                  <label>
-                    Website <input ref={trap} type="text" tabIndex={-1} autoComplete="off" />
-                  </label>
-                </div>
                 {err && (
                   <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">
                     {err}
                   </p>
                 )}
-                <button type="submit" className="btn btn-blue btn-lg w-full" disabled={busy}>
-                  {busy ? <Loader2 aria-hidden="true" className="size-5 animate-spin" /> : <Send aria-hidden="true" className="size-5" />} Send Message
+                <button type="submit" className="btn btn-blue btn-lg w-full">
+                  <Send aria-hidden="true" className="size-5" /> Send on WhatsApp
                 </button>
                 <p className="text-xs text-muted">
                   By sending this message you agree to our{" "}

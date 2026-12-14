@@ -2,17 +2,19 @@ import { useState } from "react";
 import { Link } from "react-router";
 import * as m from "motion/react-m";
 import { ArrowRight, BadgeCheck, MapPinned, Route } from "lucide-react";
-import { PICKUP_CITIES, VEHICLE_CATEGORIES } from "@shared";
+import { PICKUP_CITIES } from "@shared";
 import { DEFAULT_HERO } from "@/config/business";
 import { useSettings } from "@/hooks/useSettings";
 import { BookingForm } from "@/components/booking/BookingForm";
-import { VehicleArt } from "@/components/vehicle/VehicleArt";
+import { VehicleImage } from "@/components/vehicle/VehicleImage";
+import { useBookingShortcut } from "@/hooks/useBookingShortcut";
 
 export function Hero() {
   // No entrance fade over already-visible prerendered content: it would flicker and delay LCP.
   const [animateIn] = useState(() => typeof document !== "undefined" && !document.getElementById("root")?.hasAttribute("data-prerendered"));
   const enter = <T extends object>(from: T): T | false => (animateIn ? from : false);
-  const { settings } = useSettings();
+  const { settings, vehicles } = useSettings();
+  const { bookVehicle } = useBookingShortcut();
   const headline = settings.homepage.heroHeadline || DEFAULT_HERO.headline;
   const sub = settings.homepage.heroSubtext || DEFAULT_HERO.subtext;
   return (
@@ -62,15 +64,20 @@ export function Hero() {
             </li>
           </ul>
 
-          {/* Decorative fleet lineup — pure SVG, zero image weight, hidden on small screens */}
-          <m.div initial={enter({ opacity: 0, y: 24 })} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }} className="relative mt-10 hidden h-56 lg:block" aria-hidden="true">
-            <VehicleArt id="volvo-bus" className="absolute -left-4 bottom-0 w-[62%] drop-shadow-2xl" />
-            <VehicleArt id="force-urbania" className="absolute bottom-0 left-[38%] z-10 w-[52%] drop-shadow-2xl" />
-            <VehicleArt id="innova-crysta" className="absolute -bottom-1 left-[66%] z-20 w-[40%] drop-shadow-2xl" />
-          </m.div>
-          <p className="mt-2 hidden text-xs text-white/50 lg:block">
-            {VEHICLE_CATEGORIES.length} vehicle categories — illustrative artwork shown.
-          </p>
+          {/* Every vehicle category; choosing one selects it in the booking form */}
+          <m.ul initial={enter({ opacity: 0, y: 18 })} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.22 }} aria-label="Our vehicles" className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
+            {vehicles.map((v) => (
+              <li key={v.id}>
+                <button type="button" onClick={() => bookVehicle(v.id)} aria-label={`Choose ${v.name}`} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-lift transition hover:-translate-y-0.5 hover:ring-2 hover:ring-gold active:translate-y-0">
+                  <span className="block aspect-[16/10] w-full overflow-hidden bg-gradient-to-b from-slate-300 to-slate-100">
+                    <VehicleImage vehicle={v} eager className="h-full w-full transition-transform duration-500 group-hover:scale-[1.05]" />
+                  </span>
+                  <span className="flex flex-1 items-center justify-center px-1.5 py-2 text-center text-[11px] font-bold leading-tight text-navy sm:text-[13px]">{v.name}</span>
+                </button>
+              </li>
+            ))}
+          </m.ul>
+          <p className="mt-3 text-xs text-white/60">Tap a vehicle to select it.{vehicles.some((v) => !v.imageUrl) && " Illustrative artwork shown."}</p>
         </div>
 
         <m.div initial={enter({ opacity: 0, y: 18 })} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>

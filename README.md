@@ -1,5 +1,11 @@
 # Cab & Group Travel Booking Platform
 
+> **How the website works now: WhatsApp only, no backend.** The booking, attach-your-vehicle and
+> contact forms open WhatsApp with the details filled in. Set `VITE_WHATSAPP_NUMBER` in
+> `web/.env.production`, then deploy. Nothing is stored on a server, so there is no booking tracking
+> and the admin dashboard is not in use. The sections below about Firebase, Functions and the admin
+> dashboard apply only if a backend is added later.
+
 Booking-request platform for cab and group transportation across **35 approved pickup cities** in Tamil Nadu and Puducherry. Customers submit a booking *request*; the business reviews it, sends a quotation and confirms. **There are no automatic fares and no online payment.**
 
 > **Status: feature-complete, not yet production-approved.** Read [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) first — several items need the business owner (company details, legal text review, vehicle photos, notification-provider approvals).
