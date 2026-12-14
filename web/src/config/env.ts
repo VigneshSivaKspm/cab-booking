@@ -14,7 +14,6 @@ export const env = {
   appCheckSiteKey: e.VITE_APPCHECK_SITE_KEY as string | undefined,
   appCheckDebug: e.VITE_APPCHECK_DEBUG === "true",
   siteUrl: ((e.VITE_SITE_URL as string | undefined) || "").replace(/\/$/, ""),
-  googlePlacesKey: e.VITE_GOOGLE_PLACES_API_KEY as string | undefined,
   isDev: e.DEV,
 };
 

@@ -22,7 +22,7 @@ Do **not** launch until every box in sections A–C is ticked. Section D lists w
 - [ ] Owner account has MFA (requires Identity Platform) — recommended
 - [ ] `SITE_URL`/`VITE_SITE_URL` set at build time (canonical URLs, sitemap, Open Graph); sitemap submitted in Google Search Console
 - [ ] Custom domain + HTTPS active on Firebase Hosting
-- [ ] Google API keys restricted (HTTP referrer + API restriction); Places key only if the drop-location autocomplete is wanted
+- [ ] Firebase web API key restricted (HTTP referrer + API restriction)
 - [ ] Billing budget alerts set; Cloud Functions min/max instances reviewed
 
 ## C. Notifications (needed for the features you want)
@@ -42,11 +42,11 @@ Do **not** launch until every box in sections A–C is ticked. Section D lists w
 | Shared rules unit tests | `npm run test:unit` | 107 passing |
 | Component tests | `npm run test -w web` | 11 passing |
 | Full-stack browser flow (UI + emulated backend) | `npm run test:fullstack` | 1 flow passing |
-| Emulator integration (rules + functions) | `npm run test:rules` | 72 passing |
+| Emulator integration (rules + functions) | `npm run test:rules` | 73 passing |
 | Production build + prerender | `npm run build` | passes |
 | Playwright e2e | `npm run build && npm run test:e2e` | 117 passing |
 
-Results above are from local runs on 2026-12-12 and 13. Record the date and result of each run in your release notes.
+Results above are from local runs on 2026-12-12 to 14. Record the date and result of each run in your release notes.
 
 **Lighthouse, local hosting emulator, mobile throttling (2026-12-12):** accessibility, best practices and SEO scored 100 and CLS was 0 on `/`, `/book` and `/fleet`. **Performance is below target**: home 65–76 (LCP 3.4–3.7 s, TBT 420–710 ms), `/book` and `/fleet` 82–83 (LCP 3.1–3.2 s), the latter two measured before the home-page rendering tweak. The test machine was slow and busy, so re-measure on the deployed site; the main costs are React re-rendering over the prerendered HTML and the React/forms bundle. Lighthouse (mobile) targets — Performance/Accessibility/Best Practices/SEO ≥ 95, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 — are **targets, not guarantees**: measure the deployed site with PageSpeed Insights / Lighthouse CI and fix regressions.
 

@@ -72,7 +72,7 @@ The emulator boots one worker per Cloud Function on first use (~10 s each on a l
 
 ### Web environment (`web/.env.<mode>` — see `web/.env.example`)
 
-Firebase web-app keys, `VITE_FUNCTIONS_REGION`, `VITE_SITE_URL`, `VITE_APPCHECK_SITE_KEY`, optional `VITE_GOOGLE_PLACES_API_KEY` (drop field only). Firebase web keys are not secrets; protect the project with App Check, Auth domain allow-lists and rules.
+Firebase web-app keys, `VITE_FUNCTIONS_REGION`, `VITE_SITE_URL`, `VITE_APPCHECK_SITE_KEY`. Firebase web keys are not secrets; protect the project with App Check, Auth domain allow-lists and rules.
 
 ### Functions environment (`functions/.env.<project-id>`)
 
@@ -136,12 +136,13 @@ Keep service-account keys out of the repository.
 
 ## Known limitations / owner decisions
 
+* **Drop location is manual entry only.** The optional Google Places autocomplete is not implemented.
 * **Notification "delivered" status** requires provider webhooks (MSG91 / WhatsApp); today statuses are `pending → sent | failed | skipped`. Delivery is never simulated.
 * **OTP SMS** needs an approved DLT sender ID and template; until configured, tracking falls back to the secure link / support contact.
 * **Vehicle photography** must be supplied (upload in Admin → Fleet). Until then illustrative SVGs are shown.
 * **Legal pages** are neutral drafts with `[bracketed]` placeholders and a “pending owner review” banner; they stay `noindex` until the owner approves them in Settings.
 * **City landing pages** are intentionally not generated (avoids thin doorway pages); one rich Service Locations hub is provided.
 * **Admin MFA** (TOTP) requires enabling Firebase Identity Platform (billing).
-* Services that need billing/approval: Cloud Functions (Blaze plan), Identity Platform, MSG91 + DLT, Meta WhatsApp Business, Google Places API key, SMTP provider.
+* Services that need billing/approval: Cloud Functions (Blaze plan), Identity Platform, MSG91 + DLT, Meta WhatsApp Business, SMTP provider.
 #   c a b - b o o k i n g  
  

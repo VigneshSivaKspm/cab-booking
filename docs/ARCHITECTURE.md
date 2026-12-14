@@ -5,7 +5,7 @@
 1. **Server is the authority.** The browser validates for UX only. Every rule (city whitelist, vehicle list, mobile format, future pickup time, status transitions, roles) is re-validated in Cloud Functions using the *same* Zod schemas (`shared/`).
 2. **No public database access to bookings.** Customers never read or write `bookings`. They call callable functions; staff read through rules after a server-checked role.
 3. **Nothing invented.** Business data, prices, capacities and claims come only from the owner via Admin settings.
-4. **Degrade gracefully.** Notification providers, Google Places, analytics and OTP SMS are optional; their failure never blocks a booking.
+4. **Degrade gracefully.** Notification providers, analytics and OTP SMS are optional; their failure never blocks a booking.
 
 ## System diagram
 
