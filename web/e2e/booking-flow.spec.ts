@@ -148,7 +148,14 @@ test.describe("other forms also go to WhatsApp", () => {
 });
 
 test.describe("home hero", () => {
+  test("changes the photo by itself, with no play or pause button", async ({ page }) => {
+    await page.goto("/");
+    for (const name of VEHICLES.slice(1, 3)) await expect(page.getByRole("img", { name, exact: true })).toBeVisible({ timeout: 6000 });
+    await expect(page.getByRole("button", { name: /slideshow/i })).toHaveCount(0);
+  });
+
   test("shows a photo of each of the six vehicles", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // holds each photo still while it is checked
     await page.goto("/");
     const fleet = page.getByRole("list", { name: "Our vehicles" });
     for (const name of VEHICLES) {
@@ -157,7 +164,6 @@ test.describe("home hero", () => {
       await expect(photo).toBeVisible();
       await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: `${name} photo` }).toBeGreaterThan(0);
     }
-    await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
   });
 
   test("keeps the vehicle descriptions off the home page", async ({ page }) => {

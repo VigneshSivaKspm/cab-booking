@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import * as m from "motion/react-m";
-import { ArrowRight, BadgeCheck, MapPinned, Pause, Play, Route } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPinned, Route } from "lucide-react";
 import { PICKUP_CITIES, VehicleId } from "@shared";
 import { DEFAULT_HERO } from "@/config/business";
 import { HERO_PHOTOS } from "@/config/vehiclePhotos";
@@ -10,7 +10,7 @@ import { BookingForm } from "@/components/booking/BookingForm";
 import { VehicleImage } from "@/components/vehicle/VehicleImage";
 import { cx } from "@/lib/format";
 
-const SLIDE_MS = 5000;
+const SLIDE_MS = 2000;
 
 export function Hero() {
   // No entrance fade over already-visible prerendered content: it would flicker and delay LCP.
@@ -21,28 +21,24 @@ export function Hero() {
   const sub = settings.homepage.heroSubtext || DEFAULT_HERO.subtext;
 
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [held, setHeld] = useState(false); // pointer or keyboard focus is on the slideshow
-  // Only the first photo loads with the page; the others follow as they are needed.
+  const [held, setHeld] = useState(false); // a keyboard user is on the thumbnails
+  // Only the first photo loads with the page; each next one is fetched ahead of its turn.
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const [ready, setReady] = useState<ReadonlySet<number>>(() => new Set());
   const count = vehicles.length;
+  const next = (active + 1) % count;
+  const nextReady = ready.has(next);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
-    const t = window.setTimeout(() => setLoaded((s) => new Set(s).add(1)), 2000);
-    return () => window.clearTimeout(t);
-  }, []);
+    setLoaded((s) => (s.has(active) && s.has(next) ? s : new Set(s).add(active).add(next)));
+  }, [active, next]);
 
+  // Never fades to a photo that has not arrived yet, and stays put for visitors who asked for reduced motion.
   useEffect(() => {
-    setLoaded((s) => (s.has(active) ? s : new Set(s).add(active)));
-    if (!playing || held) return;
-    const t = window.setTimeout(() => {
-      const next = (active + 1) % count;
-      setActive(next);
-      setLoaded((s) => new Set(s).add((next + 1) % count));
-    }, SLIDE_MS);
+    if (held || !nextReady || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => setActive(next), SLIDE_MS);
     return () => window.clearTimeout(t);
-  }, [active, playing, held, count]);
+  }, [next, nextReady, held]);
 
   const toForm = () => {
     const f = document.getElementById("booking-form");
@@ -65,6 +61,7 @@ export function Hero() {
                 height={941}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 decoding="async"
+                onLoad={() => setReady((s) => (s.has(i) ? s : new Set(s).add(i)))}
                 className={cx("absolute inset-0 h-full w-full object-cover object-[72%_center] transition-opacity duration-700 xl:object-[right_60%]", i === active ? "opacity-100" : "opacity-0")}
               />
             ) : null,
@@ -109,31 +106,28 @@ export function Hero() {
           </div>
 
           {/* Above the text on small screens, along the bottom of the photo on wide ones */}
-          <div className="order-first xl:order-last xl:mt-auto" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-            <div className="flex items-center gap-1.5">
-              <ul aria-label="Our vehicles" className="flex min-w-0 flex-1 gap-1.5 xl:flex-none">
-                {vehicles.map((v, i) => (
-                  <li key={v.id} className="min-w-0 flex-1 xl:w-14 xl:flex-none">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActive(i);
-                        setPlaying(false);
-                      }}
-                      aria-label={`Show ${v.name}`}
-                      aria-pressed={i === active}
-                      title={v.name}
-                      className={cx("block aspect-[16/10] w-full overflow-hidden rounded-lg bg-white shadow-card transition", i === active ? "ring-2 ring-blue ring-offset-2" : "opacity-75 hover:opacity-100")}
-                    >
-                      <VehicleImage vehicle={v} eager decorative className="h-full w-full" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"} className="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong bg-white text-navy hover:border-navy">
-                {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
-              </button>
-            </div>
+          <div className="order-first xl:order-last xl:mt-auto">
+            <ul
+              aria-label="Our vehicles"
+              className="flex gap-1.5"
+              onFocus={(e) => setHeld(e.target.matches(":focus-visible"))}
+              onBlur={() => setHeld(false)}
+            >
+              {vehicles.map((v, i) => (
+                <li key={v.id} className="min-w-0 flex-1 xl:w-14 xl:flex-none">
+                  <button
+                    type="button"
+                    onClick={() => setActive(i)}
+                    aria-label={`Show ${v.name}`}
+                    aria-pressed={i === active}
+                    title={v.name}
+                    className={cx("block aspect-[16/10] w-full overflow-hidden rounded-lg bg-white shadow-card transition", i === active ? "ring-2 ring-blue ring-offset-2" : "opacity-75 hover:opacity-100")}
+                  >
+                    <VehicleImage vehicle={v} eager decorative className="h-full w-full" />
+                  </button>
+                </li>
+              ))}
+            </ul>
             <p className="mt-2 text-xs text-ink/70">Vehicle images are illustrative.</p>
           </div>
         </div>
