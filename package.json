@@ -1,0 +1,41 @@
+{
+  "name": "cab-booking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cab & group transportation booking platform for Tamil Nadu and Puducherry",
+  "workspaces": [
+    "web",
+    "functions"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "dev": "npm run dev -w web",
+    "emulators": "npm run sync:shared && npm run build -w functions && firebase emulators:start --import=.emulator-data --export-on-exit",
+    "build": "npm run sync:shared && npm run build -w functions && npm run build -w web",
+    "typecheck": "npm run sync:shared && npm run typecheck -w web && npm run typecheck -w functions",
+    "test": "npm run test:unit && npm run test:rules",
+    "test:unit": "npm run sync:shared && vitest run --root . --config vitest.config.ts",
+    "test:rules": "firebase emulators:exec --only firestore,auth,functions --project demo-cab-booking \"vitest run --root . --config vitest.integration.config.ts\"",
+    "test:e2e": "npm run test:e2e -w web",
+    "seed:firestore": "node scripts/seed-firestore.mjs",
+    "admin:create": "node scripts/create-admin.mjs",
+    "gen:indexes": "node scripts/generate-indexes.mjs",
+    "deploy": "npm run build && firebase deploy",
+    "test:fullstack": "npm run sync:shared && npm run build -w functions && firebase emulators:exec --only auth,firestore,functions,storage --project demo-cab-booking \"cd web && npx playwright test -c playwright.fullstack.config.ts\""
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^15.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

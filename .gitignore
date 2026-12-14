@@ -1,0 +1,12 @@
+node_modules
+dist
+.emulator-data
+.env
+.env.local
+.env.*.local
+*.log
+.firebase
+functions/lib
+functions/src/shared
+web/playwright-report
+web/test-results

@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Public visitors have NO direct access to bookings. Every write — customer or
+// admin — goes through Cloud Functions (Admin SDK), which validates the
+// approved-city whitelist, vehicle list, status transitions and permissions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function role() {
+      return request.auth.token.role;
+    }
+    // Role claim AND an enabled administrators/{uid} record (allows instant revocation).
+    function isActiveStaff() {
+      return signedIn()
+        && role() in ['owner', 'admin', 'viewer']
+        && get(/databases/$(database)/documents/administrators/$(request.auth.uid)).data.get('disabled', false) != true
+        && get(/databases/$(database)/documents/administrators/$(request.auth.uid)).data.role == role();
+    }
+    function isManager() {
+      return isActiveStaff() && role() in ['owner', 'admin'];
+    }
+    function isOwner() {
+      return isActiveStaff() && role() == 'owner';
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isActiveStaff();
+      allow write: if false;
+    }
+
+    // Public catalogue: the six approved vehicle categories
+    match /vehicles/{vehicleId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public marketing/contact settings. Private (notification) settings: owner only.
+    match /business_settings/public {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /business_settings/private {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    match /administrators/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow write: if false;
+    }
+
+    match /audit_logs/{id} {
+      allow read: if isManager();
+      allow write: if false;
+    }
+
+    match /notifications/{id} {
+      allow read: if isActiveStaff();
+      // Staff may only toggle the "read" flag.
+      allow update: if isActiveStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+      allow create, delete: if false;
+    }
+
+    match /contact_enquiries/{id} {
+      allow read: if isActiveStaff();
+      allow write: if false;
+    }
+
+    // Internal bookkeeping — backend only.
+    match /booking_access_tokens/{id} { allow read, write: if false; }
+    match /booking_refs/{id}          { allow read, write: if false; }
+    match /booking_fingerprints/{id}  { allow read, write: if false; }
+    match /idempotency_keys/{id}      { allow read, write: if false; }
+    match /rate_limits/{id}           { allow read, write: if false; }
+    match /tracking_otps/{id}         { allow read, write: if false; }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

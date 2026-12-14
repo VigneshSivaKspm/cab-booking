@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Vehicle category photos: public read, upload by owner/admin only, images ≤ 5 MB.
+    match /vehicle-images/{vehicleId}/{file} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.role in ['owner', 'admin']
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+    // Brand assets (logo, social image): owner only.
+    match /brand/{file} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.role == 'owner'
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|svg\\+xml)');
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

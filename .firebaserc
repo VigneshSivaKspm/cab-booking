@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "demo-cab-booking",
+    "dev": "demo-cab-booking",
+    "staging": "REPLACE-WITH-STAGING-PROJECT-ID",
+    "production": "REPLACE-WITH-PRODUCTION-PROJECT-ID"
+  }
+}

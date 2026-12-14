@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/*
+ * Brand tokens. These CSS variables are the single source of truth for colours:
+ * defaults live in src/config/theme.ts and are written onto :root at runtime
+ * (admin → Business Settings → Brand Colors overrides them). The values below
+ * only prevent a flash before JavaScript runs.
+ */
+:root {
+  --brand-navy: #0b132b;
+  --brand-blue: #2563eb;
+  --brand-gold: #f4b740;
+  --brand-surface: #f8fafc;
+  --brand-ink: #111827;
+  --brand-muted: #64748b;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: var(--brand-navy);
+  --color-navy-soft: color-mix(in oklab, var(--brand-navy) 86%, white);
+  --color-navy-line: color-mix(in oklab, var(--brand-navy) 70%, white);
+  --color-blue: var(--brand-blue);
+  --color-blue-dark: color-mix(in oklab, var(--brand-blue) 85%, black);
+  --color-blue-tint: color-mix(in oklab, var(--brand-blue) 9%, white);
+  --color-gold: var(--brand-gold);
+  --color-gold-dark: color-mix(in oklab, var(--brand-gold) 58%, black);
+  --color-gold-tint: color-mix(in oklab, var(--brand-gold) 16%, white);
+  --color-surface: var(--brand-surface);
+  --color-ink: var(--brand-ink);
+  /* darkened slightly so small text keeps ≥ 4.5:1 contrast on the soft-white background */
+  --color-muted: color-mix(in oklab, var(--brand-muted) 86%, black);
+  --color-line: color-mix(in oklab, var(--brand-ink) 11%, white);
+  --color-line-strong: color-mix(in oklab, var(--brand-ink) 22%, white);
+
+  --shadow-card: 0 1px 2px rgb(11 19 43 / 0.05), 0 8px 24px -8px rgb(11 19 43 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(11 19 43 / 0.06), 0 18px 40px -12px rgb(11 19 43 / 0.22);
+  --shadow-form: 0 30px 70px -20px rgb(0 0 0 / 0.45);
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-navy;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid var(--brand-blue);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible { outline-color: var(--brand-gold); }
+  ::selection { background: color-mix(in oklab, var(--brand-gold) 45%, white); color: var(--brand-navy); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-16 sm:py-20 lg:py-24; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-blue; }
+  .on-dark .eyebrow { @apply text-gold; }
+  .card { @apply rounded-[--radius-card] border border-line bg-white shadow-card; }
+
+  .btn {
+    @apply inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition
+      duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55;
+  }
+  .btn-primary { @apply bg-gold text-navy shadow-sm hover:bg-[color-mix(in_oklab,var(--brand-gold)_88%,white)] hover:shadow-md; }
+  .btn-blue { @apply bg-blue text-white shadow-sm hover:bg-blue-dark; }
+  .btn-dark { @apply bg-navy text-white hover:bg-navy-soft; }
+  .btn-outline { @apply border border-line-strong bg-white text-navy hover:border-navy hover:bg-surface; }
+  .on-dark .btn-outline { @apply border-white/30 bg-white/5 text-white hover:border-white/60 hover:bg-white/10; }
+  .btn-ghost { @apply text-navy hover:bg-navy/5; }
+  .btn-lg { @apply min-h-12 px-6 py-3 text-base; }
+
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-base text-ink shadow-xs transition placeholder:text-muted
+      hover:border-navy-line focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15;
+  }
+  .input[aria-invalid="true"] { @apply border-red-600 focus:ring-red-600/15; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-navy; }
+  .field-error { @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-red-700; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-card { box-shadow: none !important; border: 1px solid #ccc; }
+}
+
+/* Utility: hide scrollbars for horizontal chip rows */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #e8edf4 25%, #f4f7fb 37%, #e8edf4 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 0.75rem;
+}
+dialog:not([open]) { display: none; }
+
+/* Print only the open booking panel (admin → Print) */
+@media print {
+  body.print-booking > #root > *:not(dialog) { display: none !important; }
+  body.print-booking dialog { position: static !important; max-width: none !important; width: 100% !important; height: auto !important; box-shadow: none !important; }
+  body.print-booking dialog::backdrop { display: none; }
+}
+
+/* Skip style/layout work for home-page sections until they approach the viewport. */
+@layer components {
+  [data-home] > section:not(:first-child) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}
