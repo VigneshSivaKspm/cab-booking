@@ -1,16 +1,9 @@
 # Vehicle photos
 
-Add your own photos here. The file name decides which vehicle it is for:
+These are the small pictures used in the booking form, the fleet cards and the hero thumbnails.
+The file name decides which vehicle a picture belongs to: `force-urbania`, `tempo-traveller-ac`,
+`innova-crysta`, `swift-etios`, `ac-sleeper-bus`, `volvo-bus` (`.jpg`, `.png`, `.webp` or `.avif`).
+Use landscape pictures (16:10), about 640 px wide, with the vehicle filling the frame.
 
-| Vehicle             | File name                |
-| ------------------- | ------------------------ |
-| Force Urbania       | `force-urbania.jpg`      |
-| Tempo Traveller A/C | `tempo-traveller-ac.jpg` |
-| Innova Crysta       | `innova-crysta.jpg`      |
-| Swift / Etios       | `swift-etios.jpg`        |
-| A/C Sleeper Bus     | `ac-sleeper-bus.jpg`     |
-| Volvo Bus           | `volvo-bus.jpg`          |
-
-`.jpeg`, `.png`, `.webp` and `.avif` also work. Use landscape photos (16:10), about 800 px wide
-and under 150 KB each. Only use photos you own or are licensed to use. A vehicle without a photo
-keeps its illustration.
+The large hero pictures are the numbered files in `web/public` (listed in `src/config/vehiclePhotos.ts`).
+When you change a vehicle's picture, replace both files.

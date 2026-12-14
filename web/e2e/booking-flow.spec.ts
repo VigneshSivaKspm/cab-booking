@@ -148,12 +148,23 @@ test.describe("other forms also go to WhatsApp", () => {
 });
 
 test.describe("home hero", () => {
-  test("shows all six vehicles and choosing one selects it in the form", async ({ page }) => {
+  test("shows a photo of each of the six vehicles", async ({ page }) => {
     await page.goto("/");
     const fleet = page.getByRole("list", { name: "Our vehicles" });
-    for (const name of VEHICLES) await expect(fleet.getByRole("button", { name: `Choose ${name}` })).toBeVisible();
-    await fleet.getByRole("button", { name: "Choose Volvo Bus" }).click();
-    await expect(page.getByRole("radio", { name: /Volvo Bus/ })).toBeChecked();
+    for (const name of VEHICLES) {
+      await fleet.getByRole("button", { name: `Show ${name}` }).click();
+      const photo = page.getByRole("img", { name, exact: true });
+      await expect(photo).toBeVisible();
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: `${name} photo` }).toBeGreaterThan(0);
+    }
+    await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
+  });
+
+  test("keeps the vehicle descriptions off the home page", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector("h1");
+    await expect(page.getByRole("button", { name: /Book This Vehicle/ })).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Family gatherings, corporate journeys");
   });
 });
 

@@ -31,12 +31,12 @@ const schema = createBookingFormSchema();
 const CITY_OPTIONS = PICKUP_CITIES.map((c) => ({ value: c.id, label: c.name }));
 
 interface Props {
-  /** "hero": compact card on dark background; "page": roomy layout on the Book page */
-  variant?: "hero" | "page";
+  /** "home": wide card under the hero photo; "page": layout on the Book page */
+  variant?: "home" | "page";
   id?: string;
 }
 
-export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
+export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
   const { settings, hasWhatsapp } = useSettings();
   const draft = useDraft();
   const [review, setReview] = useState<BookingFormData | null>(null);
@@ -110,7 +110,7 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
     setSentUrl(url);
   }
 
-  const onDark = variant === "hero";
+  const home = variant === "home";
   const e = errors;
   return (
     <form
@@ -118,7 +118,7 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
       noValidate
       onSubmit={handleSubmit(onValid)}
       aria-labelledby={`${id}-title`}
-      className={cx("relative rounded-3xl border bg-white p-5 text-ink sm:p-7", onDark ? "border-white/20 shadow-form" : "border-line shadow-card")}
+      className={cx("relative rounded-3xl border border-line bg-white p-5 text-ink sm:p-7", home ? "shadow-lift lg:p-9" : "shadow-card")}
     >
       <div className="mb-5">
         <h2 id={`${id}-title`} className="text-xl font-extrabold sm:text-2xl">
@@ -127,7 +127,7 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
         <p className="mt-1 text-sm text-muted">Tell us about your journey — our team will confirm availability and pricing.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
+      <div className={cx("grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2", home && "lg:grid-cols-3")}>
         <Field label="Full Name" required error={e.fullName?.message}>
           {({ id: fid, describedBy, invalid }) => (
             <input id={fid} type="text" autoComplete="name" placeholder="Enter your full name" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="input" {...register("fullName")} />
@@ -217,7 +217,8 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
               onBlur={field.onBlur}
               invalid={!!e.vehicleId}
               describedBy={e.vehicleId ? `${id}-veh-err` : undefined}
-              columns={variant === "page" ? 3 : 2}
+              columns={3}
+              compact={home}
             />
           )}
         />
@@ -259,7 +260,7 @@ export function BookingForm({ variant = "hero", id = "booking-form" }: Props) {
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary btn-lg mt-6 w-full">
+      <button type="submit" className={cx("btn btn-primary btn-lg mt-6 w-full", home && "mx-auto flex max-w-md")}>
         Request My Booking <ArrowRight aria-hidden="true" className="size-5" />
       </button>
       <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-muted">

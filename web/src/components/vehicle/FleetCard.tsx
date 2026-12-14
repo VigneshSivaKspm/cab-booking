@@ -28,7 +28,7 @@ export function FleetCard({ vehicle, index = 0 }: { vehicle: VehicleView; index?
     >
       <div className={`relative grid aspect-[16/9] place-items-center overflow-hidden bg-gradient-to-br ${t.panel}`}>
         <span className="absolute left-4 top-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-navy ring-1 ring-line">{String(vehicle.order).padStart(2, "0")}</span>
-        <VehicleImage vehicle={vehicle} className="h-[88%] w-[88%] transition-transform duration-500 group-hover:scale-[1.04]" />
+        <VehicleImage vehicle={vehicle} className={`${vehicle.imageUrl ? "h-full w-full" : "h-[88%] w-[88%]"} transition-transform duration-500 group-hover:scale-[1.04]`} />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className={`text-xs font-bold uppercase tracking-[0.12em] ${t.accent}`}>{vehicle.title}</p>

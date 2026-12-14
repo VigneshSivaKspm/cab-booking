@@ -1,7 +1,6 @@
 import { useSettings } from "@/hooks/useSettings";
 import { absoluteUrl, useSeo } from "@/lib/seo";
 import { Hero } from "@/components/home/Hero";
-import { FleetSection } from "@/components/home/FleetSection";
 import { LocationsSection } from "@/components/home/LocationsSection";
 import { UseCases } from "@/components/home/UseCases";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -27,7 +26,6 @@ export default function Home() {
   return (
     <div data-home>
       <Hero />
-      <FleetSection />
       <LocationsSection />
       <UseCases />
       <HowItWorks />
