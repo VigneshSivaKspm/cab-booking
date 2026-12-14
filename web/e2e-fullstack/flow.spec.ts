@@ -32,6 +32,8 @@ test("customer books, owner processes it, and public content follows admin chang
     await pickDateTime(customer);
     await customer.getByRole("radio", { name: /Innova Crysta/ }).check({ force: true });
     await customer.getByRole("checkbox").check();
+    // The server rejects forms completed faster than a person could (2 s anti-bot check).
+    await customer.waitForTimeout(2_000);
     await customer.getByRole("button", { name: /Request My Booking/ }).click();
     await customer.getByRole("dialog").getByRole("button", { name: /Confirm & Submit/ }).click();
     await expect(customer.getByRole("heading", { name: "Your Booking Request Has Been Received!" })).toBeVisible({ timeout: 90_000 });

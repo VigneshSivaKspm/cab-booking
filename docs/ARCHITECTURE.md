@@ -73,7 +73,7 @@ Booking document fields: id, reference, fullName, nameLower, mobile, pickupCityI
 * Public data (settings, vehicles) is read through the Firestore REST API, so first paint never waits on the SDK.
 * Accessible custom controls: ARIA combobox (pickup city), calendar date picker, time picker, native `<dialog>` modals.
 * Theme tokens are CSS variables fed from `config/theme.ts` and overridable at runtime from settings.
-* SEO: `useSeo` sets title/meta/canonical/JSON-LD per route; `scripts/prerender.mjs` renders public routes to static HTML after build, plus `robots.txt` and `sitemap.xml`. Hosting rewrites unknown routes to `app-shell.html` (the untouched SPA shell). `/admin`, `/track`, `/booking-success` are `noindex` via headers and meta.
+* SEO: `useSeo` sets title/meta/canonical/JSON-LD per route; `scripts/prerender.mjs` renders public routes to static HTML after build with `react-dom/server` (`web/src/entry-server.tsx`, no browser needed), plus `robots.txt` and `sitemap.xml`. Hosting rewrites unknown routes to `app-shell.html` (the untouched SPA shell). `/admin`, `/track`, `/booking-success` are `noindex` via headers and meta.
 
 ## Security controls
 

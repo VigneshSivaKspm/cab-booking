@@ -2,6 +2,15 @@
 
 Do **not** launch until every box in sections A–C is ticked. Section D lists what has been verified automatically.
 
+## If the website is hosted on Vercel
+
+Vercel serves the website only. Cloud Functions, Firestore, Auth and Storage still deploy to Firebase (`firebase deploy --only functions,firestore,storage`).
+
+- [ ] Project **Root Directory** is `web`; routing and security headers come from `web/vercel.json` (keep its headers in step with `firebase.json`)
+- [ ] Firebase values filled in `web/.env.production` (a separate project from any existing app), then pushed. Without them the site loads but cannot take bookings
+- [ ] Site address correct: Vercel's production domain is used automatically; set `VITE_SITE_URL` only to override it
+- [ ] The Vercel domain added to Firebase Authentication → Authorized domains, and to the reCAPTCHA / App Check key
+
 ## A. Owner-supplied content (blocking)
 
 - [ ] Company name, logo, tagline entered in Admin → Business Settings → Company
@@ -44,7 +53,7 @@ Do **not** launch until every box in sections A–C is ticked. Section D lists w
 | Full-stack browser flow (UI + emulated backend) | `npm run test:fullstack` | 1 flow passing |
 | Emulator integration (rules + functions) | `npm run test:rules` | 73 passing |
 | Production build + prerender | `npm run build` | passes |
-| Playwright e2e | `npm run build && npm run test:e2e` | 117 passing |
+| Playwright e2e | `npm run test:e2e` | 117 passing |
 
 Results above are from local runs on 2026-12-12 to 14. Record the date and result of each run in your release notes.
 

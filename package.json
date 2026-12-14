@@ -19,7 +19,7 @@
     "test": "npm run test:unit && npm run test:rules",
     "test:unit": "npm run sync:shared && vitest run --root . --config vitest.config.ts",
     "test:rules": "firebase emulators:exec --only firestore,auth,functions --project demo-cab-booking \"vitest run --root . --config vitest.integration.config.ts\"",
-    "test:e2e": "npm run test:e2e -w web",
+    "test:e2e": "npm run sync:shared && npm run build:e2e -w web && npm run test:e2e -w web",
     "seed:firestore": "node scripts/seed-firestore.mjs",
     "admin:create": "node scripts/create-admin.mjs",
     "gen:indexes": "node scripts/generate-indexes.mjs",

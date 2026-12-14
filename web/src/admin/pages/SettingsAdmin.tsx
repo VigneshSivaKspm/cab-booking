@@ -59,6 +59,7 @@ export default function SettingsAdmin() {
   const [emails, setEmails] = useState("");
   const [mobiles, setMobiles] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<"pub" | "notif" | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; list?: string[] } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -68,16 +69,15 @@ export default function SettingsAdmin() {
   useEffect(() => {
     (async () => {
       const { db, doc, getDoc } = await fs();
-      const [p, n] = await Promise.all([getDoc(doc(db, "business_settings", "public")), getDoc(doc(db, "business_settings", "private")).catch(() => null)]);
+      const [p, n] = await Promise.all([getDoc(doc(db, "business_settings", "public")), getDoc(doc(db, "business_settings", "private"))]);
       if (p.exists()) setPub(mergeSettings(DEFAULT_SETTINGS, p.data() as Partial<PublicSettings>));
-      const stored = (n?.exists() ? n.data().notifications : null) as Partial<Notif> | null;
+      const stored = (n.exists() ? n.data().notifications : null) as Partial<Notif> | null;
       const merged = { ...DEFAULT_NOTIF, ...(stored ?? {}), channels: { ...DEFAULT_NOTIF.channels, ...(stored?.channels ?? {}) } };
       setNotif(merged);
       setEmails(merged.adminEmails.join("\n"));
       setMobiles(merged.adminMobiles.join("\n"));
-    })()
-      .catch(() => undefined)
-      .finally(() => setLoaded(true));
+      setLoaded(true);
+    })().catch(() => setLoadFailed(true));
   }, []);
 
   const setP = <K extends keyof PublicSettings>(k: K, v: PublicSettings[K]) => setPub((s) => ({ ...s, [k]: v }));
@@ -156,13 +156,15 @@ export default function SettingsAdmin() {
   );
 
   const input = (label: string, value: string, onChange: (v: string) => void, extra?: { hint?: string; placeholder?: string; className?: string; type?: string }) => (
-    <Field label={label} hint={extra?.hint} className={extra?.className}>
+    <Field key={label} label={label} hint={extra?.hint} className={extra?.className}>
       {({ id, describedBy }) => <input id={id} type={extra?.type ?? "text"} className="input" value={value} placeholder={extra?.placeholder} onChange={(e) => onChange(e.target.value)} aria-describedby={describedBy} />}
     </Field>
   );
 
   return (
-    <div className="space-y-5">
+    // Disabled until the stored settings arrive, so typing is never overwritten and defaults are never saved over them.
+    <fieldset disabled={!loaded} className="min-w-0 space-y-5">
+      {loadFailed && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">Could not load the settings, so editing is turned off. Refresh the page to try again.</p>}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">Business settings</h1>
@@ -391,6 +393,6 @@ export default function SettingsAdmin() {
           {busy === "notif" ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Save aria-hidden="true" className="size-4" />} Save notifications
         </button>
       </div>
-    </div>
+    </fieldset>
   );
 }

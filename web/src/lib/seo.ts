@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { env } from "@/config/env";
 
 export interface SeoInput {
@@ -11,58 +11,83 @@ export interface SeoInput {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-function setMeta(attr: "name" | "property", key: string, content: string) {
-  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-  if (!el) {
-    el = document.createElement("meta");
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute("content", content);
+export interface HeadData {
+  title: string;
+  canonical: string;
+  metas: { attr: "name" | "property"; key: string; content: string }[];
+  /** Serialised JSON-LD, or "" when the page has none */
+  jsonLd: string;
 }
+
+/** Set only by the build-time renderer (entry-server.tsx), where effects do not run. */
+export const SeoCollector = createContext<((head: HeadData) => void) | null>(null);
 
 export function absoluteUrl(path: string, siteUrl = env.siteUrl): string {
   const origin = siteUrl || (typeof window !== "undefined" ? window.location.origin : "");
   return `${origin}${path === "/" ? "" : path}` || "/";
 }
 
-/** Imperatively keeps <title>, meta tags, canonical and JSON-LD in sync with the current route. */
-export function useSeo(input: SeoInput, siteUrl?: string) {
-  const { title, description, path, noindex, ogImage, jsonLd } = input;
-  const json = jsonLd ? JSON.stringify(jsonLd) : "";
-  useEffect(() => {
-    document.title = title;
-    setMeta("name", "description", description);
-    setMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
-    const url = absoluteUrl(path, siteUrl);
-    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = url;
-    setMeta("property", "og:type", "website");
-    setMeta("property", "og:locale", "en_IN");
-    setMeta("property", "og:title", title);
-    setMeta("property", "og:description", description);
-    setMeta("property", "og:url", url);
-    const image = ogImage || absoluteUrl("/og-default.png", siteUrl);
-    setMeta("property", "og:image", image);
-    setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:title", title);
-    setMeta("name", "twitter:description", description);
-    setMeta("name", "twitter:image", image);
+function buildHead({ title, description, path, noindex, ogImage, jsonLd }: SeoInput, siteUrl?: string): HeadData {
+  const url = absoluteUrl(path, siteUrl);
+  const image = ogImage || absoluteUrl("/og-default.png", siteUrl);
+  return {
+    title,
+    canonical: url,
+    jsonLd: jsonLd ? JSON.stringify(jsonLd) : "",
+    metas: [
+      { attr: "name", key: "description", content: description },
+      { attr: "name", key: "robots", content: noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+      { attr: "property", key: "og:type", content: "website" },
+      { attr: "property", key: "og:locale", content: "en_IN" },
+      { attr: "property", key: "og:title", content: title },
+      { attr: "property", key: "og:description", content: description },
+      { attr: "property", key: "og:url", content: url },
+      { attr: "property", key: "og:image", content: image },
+      { attr: "name", key: "twitter:card", content: "summary_large_image" },
+      { attr: "name", key: "twitter:title", content: title },
+      { attr: "name", key: "twitter:description", content: description },
+      { attr: "name", key: "twitter:image", content: image },
+    ],
+  };
+}
 
-    document.head.querySelectorAll('script[data-seo="jsonld"]').forEach((n) => n.remove());
-    if (json) {
-      const s = document.createElement("script");
-      s.type = "application/ld+json";
-      s.dataset.seo = "jsonld";
-      s.textContent = json;
-      document.head.appendChild(s);
+function applyHead({ title, canonical, metas, jsonLd }: HeadData) {
+  document.title = title;
+  for (const { attr, key, content } of metas) {
+    let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+    if (!el) {
+      el = document.createElement("meta");
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
     }
-  }, [title, description, path, noindex, ogImage, json, siteUrl]);
+    el.setAttribute("content", content);
+  }
+
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "canonical";
+    document.head.appendChild(link);
+  }
+  link.href = canonical;
+
+  document.head.querySelectorAll('script[data-seo="jsonld"]').forEach((n) => n.remove());
+  if (jsonLd) {
+    const s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.dataset.seo = "jsonld";
+    s.textContent = jsonLd;
+    document.head.appendChild(s);
+  }
+}
+
+/** Keeps <title>, meta tags, canonical and JSON-LD in sync with the current route. */
+export function useSeo(input: SeoInput, siteUrl?: string) {
+  const collect = useContext(SeoCollector);
+  const head = buildHead(input, siteUrl);
+  collect?.(head);
+  const key = JSON.stringify(head);
+  useEffect(() => applyHead(JSON.parse(key) as HeadData), [key]);
 }
 
 export function breadcrumbLd(items: { name: string; path: string }[], siteUrl?: string) {

@@ -76,7 +76,7 @@ Firebase web-app keys, `VITE_FUNCTIONS_REGION`, `VITE_SITE_URL`, `VITE_APPCHECK_
 
 ### Functions environment (`functions/.env.<project-id>`)
 
-`ENFORCE_APP_CHECK=true` once App Check is registered, `PUBLIC_SITE_URL`.
+`ENFORCE_APP_CHECK=true` once App Check is registered.
 
 ### Secrets (Firebase Secret Manager — never commit)
 

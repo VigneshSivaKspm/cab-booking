@@ -23,6 +23,7 @@ export default function FleetAdmin() {
   const { can } = useAdminAuth();
   const [docs, setDocs] = useState<Map<string, VehicleDoc>>(new Map());
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   async function load() {
     const { db, collection, getDocs } = await fs();
@@ -33,7 +34,7 @@ export default function FleetAdmin() {
     setLoaded(true);
   }
   useEffect(() => {
-    void load().catch(() => setLoaded(true));
+    void load().catch(() => setLoadFailed(true));
   }, []);
 
   return (
@@ -45,6 +46,7 @@ export default function FleetAdmin() {
         </p>
       </div>
       {!can("manageFleet") && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">You have read-only access.</p>}
+      {loadFailed && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">Could not load the fleet details, so editing is turned off. Refresh the page to try again.</p>}
       <div className="grid gap-5 lg:grid-cols-2">
         {VEHICLE_CATEGORIES.map((c) => (
           <VehicleEditor key={c.id} id={c.id} name={c.name} defaultOrder={c.order} doc={docs.get(c.id)} loaded={loaded} readOnly={!can("manageFleet")} onSaved={load} />
@@ -60,9 +62,14 @@ function VehicleEditor({ id, name, defaultOrder, doc, loaded, readOnly, onSaved 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // Editing stays off until the stored values are in the form, or they would overwrite what was typed.
+  const [ready, setReady] = useState(false);
+  // Re-fill only when this vehicle's stored data changes, so saving one card keeps unsaved edits in the others.
+  const stored = loaded ? JSON.stringify(doc ?? null) : "";
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!stored) return;
+    const doc = JSON.parse(stored) as VehicleDoc | null;
     setF({
       imageUrl: doc?.imageUrl ?? "",
       description: doc?.description ?? "",
@@ -71,7 +78,8 @@ function VehicleEditor({ id, name, defaultOrder, doc, loaded, readOnly, onSaved 
       available: doc?.available ?? true,
       displayOrder: String(doc?.displayOrder ?? defaultOrder),
     });
-  }, [doc, loaded, defaultOrder]);
+    setReady(true);
+  }, [stored, defaultOrder]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((s) => ({ ...s, [k]: v }));
 
@@ -132,13 +140,13 @@ function VehicleEditor({ id, name, defaultOrder, doc, loaded, readOnly, onSaved 
           {!readOnly && (
             <label className="btn btn-outline mt-2 min-h-10 cursor-pointer text-sm">
               {uploading ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="size-4" />} {f.imageUrl ? "Replace photo" : "Upload photo"}
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading} onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading || !ready} onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
             </label>
           )}
         </div>
       </div>
 
-      <fieldset disabled={readOnly || busy} className="mt-4 grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={readOnly || busy || !ready} className="mt-4 grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">{name} settings</legend>
         <Field label="Verified seating capacity" hint="Leave empty to hide." className="sm:col-span-1">
           {({ id: fid, describedBy }) => <input id={fid} className="input" inputMode="numeric" value={f.seatingCapacity} onChange={(e) => set("seatingCapacity", e.target.value.replace(/\D/g, ""))} aria-describedby={describedBy} />}
@@ -171,7 +179,7 @@ function VehicleEditor({ id, name, defaultOrder, doc, loaded, readOnly, onSaved 
         </p>
       )}
       {!readOnly && (
-        <button className="btn btn-dark mt-4" onClick={save} disabled={busy || uploading}>
+        <button className="btn btn-dark mt-4" onClick={save} disabled={busy || uploading || !ready}>
           {busy ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <Save aria-hidden="true" className="size-4" />} Save {name}
         </button>
       )}

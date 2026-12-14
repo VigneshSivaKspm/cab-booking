@@ -10,7 +10,7 @@ import { VehicleArt } from "@/components/vehicle/VehicleArt";
 
 export function Hero() {
   // No entrance fade over already-visible prerendered content: it would flicker and delay LCP.
-  const [animateIn] = useState(() => !document.getElementById("root")?.hasAttribute("data-prerendered"));
+  const [animateIn] = useState(() => typeof document !== "undefined" && !document.getElementById("root")?.hasAttribute("data-prerendered"));
   const enter = <T extends object>(from: T): T | false => (animateIn ? from : false);
   const { settings } = useSettings();
   const headline = settings.homepage.heroHeadline || DEFAULT_HERO.headline;

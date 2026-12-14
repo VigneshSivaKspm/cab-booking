@@ -18,7 +18,8 @@ export function StickyBookBar() {
     return () => io.disconnect();
   }, [pathname]);
 
-  if (hidden || formVisible) return null;
+  // The home page opens on the booking form, so keep the bar out of its static HTML.
+  if (hidden || formVisible || (typeof document === "undefined" && pathname === "/")) return null;
   return (
     <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm md:hidden">
       <BookNowLink className="btn btn-primary w-full">
