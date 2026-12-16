@@ -50,11 +50,15 @@ export const DEFAULT_HERO = {
 export function mergeSettings(base: PublicSettings, over: Partial<PublicSettings> | undefined): PublicSettings {
   if (!over) return base;
   const m = <T extends object>(a: T, b: Partial<T> | undefined): T => ({ ...a, ...(b ?? {}) });
+  const contact = m(base.contact, over.contact);
+  if (!isUsablePhone(contact.whatsapp) && isUsablePhone(base.contact.whatsapp)) {
+    contact.whatsapp = base.contact.whatsapp;
+  }
   return {
     ...base,
     ...over,
     colors: m(base.colors, over.colors),
-    contact: m(base.contact, over.contact),
+    contact,
     social: m(base.social, over.social),
     seo: m(base.seo, over.seo),
     homepage: m(base.homepage, over.homepage),

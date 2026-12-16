@@ -41,6 +41,7 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
   const draft = useDraft();
   const [review, setReview] = useState<BookingFormData | null>(null);
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const started = useRef(false);
 
@@ -98,15 +99,22 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
   const onValid = (data: BookingFormData) => {
     setUnavailable(!hasWhatsapp);
     setSentUrl(null);
+    setBlocked(false);
     if (hasWhatsapp) setReview(data);
   };
+
+  function closeModal() {
+    setReview(null);
+    setSentUrl(null);
+    setBlocked(false);
+  }
 
   // Opened straight from the button click, so the browser does not block the new tab.
   function send() {
     if (!review) return;
     const url = whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(review));
     track("whatsapp_cta_clicked", { source: "booking_form" });
-    openWhatsApp(url);
+    setBlocked(!openWhatsApp(url));
     setSentUrl(url);
   }
 
@@ -130,7 +138,7 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
       <div className={cx("grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2", home && "lg:grid-cols-3")}>
         <Field label="Full Name" required error={e.fullName?.message}>
           {({ id: fid, describedBy, invalid }) => (
-            <input id={fid} type="text" autoComplete="name" placeholder="Enter your full name" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="input" {...register("fullName")} />
+            <input id={fid} type="text" autoComplete="name" placeholder="Enter your full name" aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="input" {...register("fullName")} />
           )}
         </Field>
 
@@ -146,7 +154,8 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
                 inputMode="numeric"
                 autoComplete="tel-national"
                 placeholder="Enter your mobile number"
-                maxLength={16}
+                maxLength={25}
+                aria-required="true"
                 aria-invalid={invalid || undefined}
                 aria-describedby={describedBy}
                 aria-label="Mobile number, India country code +91"
@@ -183,7 +192,7 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
 
         <Field label="Drop Location" required error={e.dropLocation?.message} hint="City, address, airport, railway station, hotel or landmark">
           {({ id: fid, describedBy, invalid }) => (
-            <input id={fid} type="text" autoComplete="off" placeholder="Enter your destination" maxLength={200} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="input" {...register("dropLocation")} />
+            <input id={fid} type="text" autoComplete="off" placeholder="Enter your destination" maxLength={200} aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="input" {...register("dropLocation")} />
           )}
         </Field>
 
@@ -232,7 +241,7 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
 
       <div className="mt-5">
         <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-ink">
-          <input type="checkbox" aria-invalid={!!e.acceptedTerms || undefined} aria-describedby={e.acceptedTerms ? `${id}-terms-err` : undefined} className="mt-0.5 size-5 shrink-0 rounded border-line-strong accent-blue" {...register("acceptedTerms")} />
+          <input type="checkbox" aria-required="true" aria-invalid={!!e.acceptedTerms || undefined} aria-describedby={e.acceptedTerms ? `${id}-terms-err` : undefined} className="mt-0.5 size-5 shrink-0 rounded border-line-strong accent-blue" {...register("acceptedTerms")} />
           <span>
             I have read and agree to the{" "}
             <Link to="/privacy-policy" target="_blank" className="font-semibold text-blue underline underline-offset-2">
@@ -271,13 +280,13 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
 
       <Modal
         open={!!review}
-        onClose={() => setReview(null)}
+        onClose={closeModal}
         title={sentUrl ? "Almost done" : "Review your booking request"}
         description={sentUrl ? undefined : "Please check your details. You can go back and edit anything before sending."}
         footer={
           sentUrl ? undefined : (
             <>
-              <button type="button" className="btn btn-outline" onClick={() => setReview(null)}>
+              <button type="button" className="btn btn-outline" onClick={closeModal}>
                 Edit Details
               </button>
               <button type="button" className="btn btn-primary" onClick={send}>
@@ -288,8 +297,8 @@ export function BookingForm({ variant = "home", id = "booking-form" }: Props) {
         }
       >
         {sentUrl ? (
-          <WhatsAppHandoff url={sentUrl}>
-            <button type="button" className="btn btn-dark" onClick={() => setReview(null)}>
+          <WhatsAppHandoff url={sentUrl} blocked={blocked}>
+            <button type="button" className="btn btn-dark" onClick={closeModal}>
               Done
             </button>
           </WhatsAppHandoff>

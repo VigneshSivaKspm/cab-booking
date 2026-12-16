@@ -57,8 +57,9 @@ export function whatsappUrl(phone: string, message: string): string {
 }
 
 /** Call from a click or submit handler, otherwise the browser may block the new tab. */
-export function openWhatsApp(url: string): void {
-  window.open(url, "_blank", "noopener,noreferrer");
+export function openWhatsApp(url: string): boolean {
+  const win = window.open(url, "_blank", "noopener,noreferrer");
+  return win !== null;
 }
 
 export const WHATSAPP_UNAVAILABLE = "Sorry, online requests are not available just yet. Please contact us directly.";

@@ -14,7 +14,7 @@ export const env = {
   appCheckSiteKey: e.VITE_APPCHECK_SITE_KEY as string | undefined,
   appCheckDebug: e.VITE_APPCHECK_DEBUG === "true",
   /** Number that receives every booking, application and message. */
-  whatsappNumber: (e.VITE_WHATSAPP_NUMBER as string | undefined) || "",
+  whatsappNumber: (e.VITE_WHATSAPP_NUMBER as string | undefined) || "+919655030405",
   siteUrl: ((e.VITE_SITE_URL as string | undefined) || "").replace(/\/$/, ""),
   isDev: e.DEV,
 };

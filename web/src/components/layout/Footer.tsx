@@ -1,7 +1,9 @@
 import { Link } from "react-router";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
 import { displayPhone, telHref } from "@/config/business";
+import { track } from "@/lib/analytics";
+import { buildEnquiryMessage, whatsappUrl } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 
 const SOCIAL: { key: "facebook" | "instagram" | "youtube" | "x" | "linkedin"; label: string }[] = [
@@ -13,7 +15,7 @@ const SOCIAL: { key: "facebook" | "instagram" | "youtube" | "x" | "linkedin"; la
 ];
 
 export function Footer() {
-  const { settings, brandName, hasPhone, hasEmail, hasAddress } = useSettings();
+  const { settings, brandName, hasPhone, hasWhatsapp, hasEmail, hasAddress } = useSettings();
   const c = settings.contact;
   const socials = SOCIAL.filter((s) => settings.social[s.key]);
   return (
@@ -82,6 +84,21 @@ export function Footer() {
                 </a>
               </li>
             )}
+            {hasWhatsapp && (
+              <li className="flex gap-2.5">
+                <MessageCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold" />
+                <a
+                  href={whatsappUrl(c.whatsapp, buildEnquiryMessage({}))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track("whatsapp_cta_clicked", { source: "footer" })}
+                  aria-label={`WhatsApp ${displayPhone(c.whatsapp)} (opens in a new tab)`}
+                  className="hover:text-gold"
+                >
+                  WhatsApp: {displayPhone(c.whatsapp)}
+                </a>
+              </li>
+            )}
             {hasEmail && (
               <li className="flex gap-2.5">
                 <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold" />
@@ -102,7 +119,7 @@ export function Footer() {
                 <span className="whitespace-pre-line">{c.hours}</span>
               </li>
             )}
-            {!hasPhone && !hasEmail && !hasAddress && <li>Use the <Link to="/contact" className="font-semibold text-gold underline">contact form</Link> or submit a booking request and we will get back to you.</li>}
+            {!hasPhone && !hasWhatsapp && !hasEmail && !hasAddress && <li>Use the <Link to="/contact" className="font-semibold text-gold underline">contact form</Link> or submit a booking request and we will get back to you.</li>}
           </ul>
         </div>
       </div>

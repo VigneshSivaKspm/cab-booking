@@ -31,6 +31,7 @@ export default function Contact() {
   );
   const c = settings.contact;
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const {
     register,
@@ -44,7 +45,7 @@ export default function Contact() {
     setErr(null);
     const url = whatsappUrl(c.whatsapp, buildContactMessage(v));
     track("whatsapp_cta_clicked", { source: "contact_form" });
-    openWhatsApp(url);
+    setBlocked(!openWhatsApp(url));
     setSentUrl(url);
     reset();
   }
@@ -78,6 +79,7 @@ export default function Contact() {
                       <a href={whatsappUrl(c.whatsapp, buildEnquiryMessage({}))} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_cta_clicked", { source: "contact_page" })} className="text-lg font-bold text-navy hover:underline">
                         Chat on WhatsApp
                       </a>
+                      <p className="text-sm font-medium text-muted">{displayPhone(c.whatsapp)}</p>
                     </div>
                   </li>
                 )}
@@ -123,25 +125,32 @@ export default function Contact() {
           </div>
 
           <div className="card relative p-6 sm:p-8">
-            <h2 className="text-2xl font-extrabold">Send us a message</h2>
+            <h2 id="contact-form-title" className="text-2xl font-extrabold">Send us a message</h2>
             {sentUrl ? (
               <div className="mt-5">
-                <WhatsAppHandoff url={sentUrl}>
-                  <button type="button" className="btn btn-dark" onClick={() => setSentUrl(null)}>
+                <WhatsAppHandoff url={sentUrl} blocked={blocked}>
+                  <button
+                    type="button"
+                    className="btn btn-dark"
+                    onClick={() => {
+                      setSentUrl(null);
+                      setBlocked(false);
+                    }}
+                  >
                     New message
                   </button>
                 </WhatsAppHandoff>
               </div>
             ) : (
-              <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
+              <form noValidate onSubmit={handleSubmit(onSubmit)} aria-label="Contact form" className="mt-5 space-y-4">
                 <Field label="Full Name" required error={errors.name?.message}>
-                  {({ id, describedBy, invalid }) => <input id={id} className="input" autoComplete="name" placeholder="Enter your full name" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("name")} />}
+                  {({ id, describedBy, invalid }) => <input id={id} className="input" autoComplete="name" placeholder="Enter your full name" aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("name")} />}
                 </Field>
                 <Field label="Mobile Number" required error={errors.mobile?.message}>
-                  {({ id, describedBy, invalid }) => <input id={id} className="input" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Enter your mobile number" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("mobile")} />}
+                  {({ id, describedBy, invalid }) => <input id={id} className="input" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Enter your mobile number" maxLength={25} aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("mobile")} />}
                 </Field>
                 <Field label="Message" required error={errors.message?.message} hint="Please don’t include payment or ID card details.">
-                  {({ id, describedBy, invalid }) => <textarea id={id} rows={5} maxLength={1500} className="input min-h-32 py-3" placeholder="How can we help?" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("message")} />}
+                  {({ id, describedBy, invalid }) => <textarea id={id} rows={5} maxLength={1500} className="input min-h-32 py-3" placeholder="How can we help?" aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} {...register("message")} />}
                 </Field>
                 {err && (
                   <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">

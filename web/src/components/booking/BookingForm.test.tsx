@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderApp } from "@/test/render";
@@ -33,11 +33,46 @@ describe("BookingForm", () => {
     await waitFor(() => expect(screen.getByPlaceholderText("Enter your full name")).toHaveFocus());
   });
 
-  it("has no WhatsApp number in tests, so it never pretends a request can be sent", async () => {
-    // The configured-number path is covered in the browser tests (.env.e2e).
+  it("uses the configured WhatsApp number by default without showing an unavailable alert", async () => {
     renderApp(<BookingForm />);
     expect(screen.getByText("Your request is sent to us on WhatsApp.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("opens the review modal and redirects to WhatsApp +91 9655030405 on confirmation", async () => {
+    const user = userEvent.setup();
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => ({}) as Window);
+    try {
+      renderApp(<BookingForm />);
+      await user.type(screen.getByPlaceholderText("Enter your full name"), "Arun Kumar");
+      await user.type(screen.getByPlaceholderText("Enter your mobile number"), "9876543210");
+      await user.click(screen.getByPlaceholderText("Select your pickup city"));
+      await user.click(screen.getByRole("option", { name: "Madurai" }));
+      await user.type(screen.getByPlaceholderText("Enter your destination"), "Chennai Airport");
+      await user.click(screen.getByLabelText(/Pickup Date/));
+      const enabledDays = screen.getAllByRole("button").filter((b) => b.hasAttribute("data-day") && !b.hasAttribute("disabled"));
+      await user.click(enabledDays[4]!);
+      await user.selectOptions(screen.getByLabelText("Hour"), "9");
+      await user.selectOptions(screen.getByLabelText("Minute"), "30");
+      await user.selectOptions(screen.getByLabelText("AM or PM"), "AM");
+      await user.click(screen.getByRole("radio", { name: /Innova Crysta/ }));
+      await user.click(screen.getByRole("checkbox"));
+      await user.click(screen.getByRole("button", { name: /Request My Booking/ }));
+
+      expect(await screen.findByRole("dialog")).toHaveTextContent("Review your booking request");
+      await user.click(screen.getByRole("button", { name: /Send on WhatsApp/ }));
+
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      const [openedUrl, target, features] = openSpy.mock.calls[0]!;
+      expect(String(openedUrl)).toMatch(/^https:\/\/wa\.me\/919655030405\?text=/);
+      expect(decodeURIComponent(String(openedUrl))).toContain("Name: Arun Kumar");
+      expect(decodeURIComponent(String(openedUrl))).toContain("Pickup City: Madurai");
+      expect(target).toBe("_blank");
+      expect(features).toBe("noopener,noreferrer");
+      expect(screen.getByText(/Now press Send in WhatsApp/i)).toBeInTheDocument();
+    } finally {
+      openSpy.mockRestore();
+    }
   });
 
   it("rejects an invalid mobile number", async () => {

@@ -37,6 +37,7 @@ export default function AttachVehicle() {
     siteUrl,
   );
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const {
     register,
@@ -54,7 +55,7 @@ export default function AttachVehicle() {
     setErr(null);
     const url = whatsappUrl(settings.contact.whatsapp, buildApplicationMessage(v));
     track("whatsapp_cta_clicked", { source: "attach_vehicle_form" });
-    openWhatsApp(url);
+    setBlocked(!openWhatsApp(url));
     setSentUrl(url);
     reset();
   }
@@ -66,8 +67,15 @@ export default function AttachVehicle() {
         <div className="container-page max-w-2xl">
           <div className="card relative p-6 sm:p-8">
             {sentUrl ? (
-              <WhatsAppHandoff url={sentUrl}>
-                <button type="button" className="btn btn-dark" onClick={() => setSentUrl(null)}>
+              <WhatsAppHandoff url={sentUrl} blocked={blocked}>
+                <button
+                  type="button"
+                  className="btn btn-dark"
+                  onClick={() => {
+                    setSentUrl(null);
+                    setBlocked(false);
+                  }}
+                >
                   New application
                 </button>
               </WhatsAppHandoff>

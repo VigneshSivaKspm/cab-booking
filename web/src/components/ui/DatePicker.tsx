@@ -2,7 +2,7 @@ import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { formatDateStringIN, LIMITS, todayInIst } from "@shared";
+import { formatDateStringIN, isValidDateString, LIMITS, todayInIst } from "@shared";
 import { cx } from "@/lib/format";
 
 interface Props {
@@ -32,7 +32,8 @@ export function DatePicker({ id, value, onChange, onBlur, invalid, describedBy }
   const today = todayInIst();
   const max = addDays(today, LIMITS.maxAdvanceDays);
   const [open, setOpen] = useState(false);
-  const start = value || today;
+  const safeValue = isValidDateString(value) ? value : "";
+  const start = safeValue || today;
   const [view, setView] = useState(() => ({ y: parse(start).y, m: parse(start).m }));
   const [focusDay, setFocusDay] = useState(start);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -63,7 +64,7 @@ export function DatePicker({ id, value, onChange, onBlur, invalid, describedBy }
   }
 
   function openPicker() {
-    const s = value || today;
+    const s = safeValue || today;
     setView({ y: parse(s).y, m: parse(s).m });
     setFocusDay(s < today ? today : s);
     setOpen(true);

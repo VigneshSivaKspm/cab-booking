@@ -1,21 +1,19 @@
 import { MessageCircle } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
 import { track } from "@/lib/analytics";
-import { draftStore } from "@/lib/draftStore";
+import { useDraft } from "@/lib/draftStore";
 import { buildEnquiryMessage, whatsappUrl } from "@/lib/whatsapp";
 
 /** Floating WhatsApp button — rendered ONLY when a valid WhatsApp number is configured. */
 export function WhatsAppFab() {
   const { hasWhatsapp, settings } = useSettings();
+  const draft = useDraft();
   if (!hasWhatsapp) return null;
+  const url = whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(draft.values));
   return (
     <a
-      href={whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(draftStore.get().values))}
-      onClick={(e) => {
-        track("whatsapp_cta_clicked", { source: "floating_button" });
-        // rebuild at click-time so the latest typed values are used
-        e.currentTarget.href = whatsappUrl(settings.contact.whatsapp, buildEnquiryMessage(draftStore.get().values));
-      }}
+      href={url}
+      onClick={() => track("whatsapp_cta_clicked", { source: "floating_button" })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp (opens in a new tab)"
